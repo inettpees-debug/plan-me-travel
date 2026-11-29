@@ -1,0 +1,151 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { Lang, PlanResult, Trip, View, WeatherDay } from './types'
+
+interface AppState {
+  lang: Lang
+  trips: Trip[]
+  activeTripId: string | null
+  view: View
+  plan: PlanResult | null
+  planning: boolean
+  weather: WeatherDay[]
+  weatherError: string | null
+  weatherTripKey: string
+  toast: string | null
+
+  setLang: (lang: Lang) => void
+  setView: (view: View) => void
+  setToast: (msg: string | null) => void
+  createTrip: (partial: Partial<Trip>) => string
+  upsertTrip: (trip: Trip) => void
+  deleteTrip: (id: string) => void
+  setActiveTrip: (id: string | null) => void
+  updateTrip: (id: string, patch: Partial<Trip>) => void
+  setPlan: (plan: PlanResult | null) => void
+  setPlanning: (v: boolean) => void
+  setWeather: (days: WeatherDay[], tripKey: string, error?: string | null) => void
+  resetPlan: () => void
+}
+
+function uid(): string {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+}
+
+function isoInDays(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${dd}`
+}
+
+export function emptyTrip(): Trip {
+  return {
+    id: uid(),
+    name: '',
+    destination: '',
+    lat: 52.52,
+    lng: 13.405,
+    zoom: 12,
+    startDate: isoInDays(14),
+    endDate: isoInDays(16),
+    dayStart: '09:00',
+    dayEnd: '20:00',
+    transport: 'transit',
+    pace: 'normal',
+    pois: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  }
+}
+
+export const useStore = create<AppState>()(
+  persist(
+    (set) => ({
+      lang: 'de',
+      trips: [],
+      activeTripId: null,
+      view: 'setup',
+      plan: null,
+      planning: false,
+      weather: [],
+      weatherError: null,
+      weatherTripKey: '',
+      toast: null,
+
+      setLang: (lang) => set({ lang }),
+      setView: (view) => set({ view }),
+      setToast: (toast) => set({ toast }),
+
+      createTrip: (partial) => {
+        const trip = { ...emptyTrip(), ...partial }
+        set((s) => ({
+          trips: [...s.trips, trip],
+          activeTripId: trip.id,
+          view: 'setup',
+          plan: null,
+          weather: [],
+          weatherTripKey: '',
+        }))
+        return trip.id
+      },
+
+      upsertTrip: (trip) =>
+        set((s) => {
+          const exists = s.trips.some((t) => t.id === trip.id)
+          const stamped = { ...trip, updatedAt: Date.now() }
+          return {
+            trips: exists
+              ? s.trips.map((t) => (t.id === trip.id ? stamped : t))
+              : [...s.trips, stamped],
+          }
+        }),
+
+      deleteTrip: (id) =>
+        set((s) => {
+          const trips = s.trips.filter((t) => t.id !== id)
+          const activeTripId = s.activeTripId === id ? (trips[0]?.id ?? null) : s.activeTripId
+          return { trips, activeTripId, plan: null, view: 'setup' }
+        }),
+
+      setActiveTrip: (id) =>
+        set(() => ({
+          activeTripId: id,
+          view: 'setup',
+          plan: null,
+          weather: [],
+          weatherTripKey: '',
+        })),
+
+      updateTrip: (id, patch) =>
+        set((s) => ({
+          trips: s.trips.map((t) =>
+            t.id === id ? { ...t, ...patch, updatedAt: Date.now() } : t,
+          ),
+        })),
+
+      setPlan: (plan) => set({ plan }),
+      setPlanning: (v) => set({ planning: v }),
+      setWeather: (days, tripKey, error = null) =>
+        set({ weather: days, weatherTripKey: tripKey, weatherError: error }),
+      resetPlan: () => set({ plan: null }),
+    }),
+    {
+      name: 'plan-me-travel-v1',
+      partialize: (s) => ({
+        lang: s.lang,
+        trips: s.trips,
+        activeTripId: s.activeTripId,
+        view: s.view,
+      }),
+    },
+  ),
+)
+
+export function activeTrip(): Trip | null {
+  const s = useStore.getState()
+  return s.trips.find((t) => t.id === s.activeTripId) ?? null
+}
+
+export { uid }

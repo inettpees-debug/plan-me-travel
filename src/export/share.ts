@@ -1,0 +1,51 @@
+// Plan as plain text (email body, clipboard) and mailto wiring.
+
+import type { PlanResult, Trip, WeatherDay } from '../types'
+import type { TFunc } from '../i18n'
+import { wmoText } from '../planner/weather'
+import { hhmmToMinutes } from '../utils/time'
+
+export function buildPlanText(trip: Trip, plan: PlanResult, t: TFunc, lang: string): string {
+  const lines: string[] = []
+  lines.push(t('planHeader', { name: trip.name || trip.destination }))
+  lines.push(`${trip.startDate} – ${trip.endDate} · ${trip.destination}`)
+  lines.push('')
+  for (const day of plan.days) {
+    lines.push(`${day.date} · ${weatherLine(day.weather, t, lang)}`)
+    const stops = [...day.stops].sort((a, b) => hhmmToMinutes(a.start) - hhmmToMinutes(b.start))
+    for (const stop of stops) {
+      const poi = trip.pois[stop.poiIdx]
+      const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
+      const travel = leg ? ` (${t('travelBefore', { min: leg.minutes })})` : ''
+      lines.push(`  ${stop.start}–${stop.end}  ${poi.name}${travel}`)
+    }
+    if (day.freeMinutes > 0) lines.push(`  ${t('freeTime')}: ${day.freeMinutes} ${t('minutes')}`)
+    lines.push('')
+  }
+  if (plan.unplaced.length > 0) {
+    lines.push(t('unplacedTitle', { n: plan.unplaced.length }))
+    for (const u of plan.unplaced) {
+      lines.push(`  – ${trip.pois[u.poiIdx].name}`)
+    }
+  }
+  return lines.join('\n')
+}
+
+export function weatherLine(w: WeatherDay, t: TFunc, lang: string): string {
+  const kind =
+    w.kind === 'nice'
+      ? t('weatherNice')
+      : w.kind === 'rainy'
+        ? t('weatherRainy')
+        : w.kind === 'cloudy'
+          ? t('weatherCloudy')
+          : t('weatherUnknown')
+  const parts = [kind, `${w.tempMax}°`]
+  if (w.code) parts.push(wmoText(w.code, lang))
+  return parts.join(' · ')
+}
+
+export function mailtoUrl(subject: string, body: string): string {
+  const b = body.length > 1700 ? `${body.slice(0, 1650)}\n…` : body
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b)}`
+}
