@@ -168,13 +168,20 @@ function DayTimeline({
   // the planner's estimate whenever no connection is found.
   const connections = useTransitConnections(trip, day)
 
-  // one merged, chronological stream: stops and the lunch break by start time
+  // one merged, chronological stream: stops and breaks by start time
   const items: Array<
     | { kind: 'stop'; start: string; stop: (typeof stops)[number]; index: number }
-    | { kind: 'lunch'; start: string }
+    | { kind: 'break'; start: string; label: string }
   > = [
     ...stops.map((stop, index) => ({ kind: 'stop' as const, start: stop.start, stop, index })),
-    ...(day.lunchStart ? [{ kind: 'lunch' as const, start: day.lunchStart }] : []),
+    ...day.breaks.map((b) => ({
+      kind: 'break' as const,
+      start: b.start,
+      label:
+        b.kind === 'lunch'
+          ? t('lunchBreak')
+          : `${t('coffeeBreak')} (${b.minutes})`,
+    })),
   ].sort((a, b) => a.start.localeCompare(b.start))
 
   return (
@@ -198,12 +205,12 @@ function DayTimeline({
       </header>
       <ol className="timeline">
         {items.map((item) => {
-          if (item.kind === 'lunch') {
+          if (item.kind === 'break') {
             return (
-              <li key={`lunch-${item.start}`} className="timeline-item lunch">
+              <li key={`break-${item.start}-${item.label}`} className="timeline-item lunch">
                 <div className="stop">
                   <span className="stop-time mono">{item.start}</span>
-                  <span className="stop-name muted">{t('lunchBreak')}</span>
+                  <span className="stop-name muted">{item.label}</span>
                 </div>
               </li>
             )
@@ -214,7 +221,10 @@ function DayTimeline({
           const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
           const busyWindow = busyWindowLabel(poi.category, lang)
           return (
-            <li key={stop.poiId} className={`timeline-item${stop.night ? ' night' : ''}`}>
+            <li
+              key={stop.poiId}
+              className={`timeline-item${stop.night ? ' night' : ''}${stop.fixed ? ' fixed' : ''}`}
+            >
               {leg && (
                 <div className="leg small muted">
                   {connections[stop.poiIdx] ? (
@@ -255,6 +265,7 @@ function DayTimeline({
                   </span>
                 )}
                 {stop.night && <span className="night-pill">{t('nightStop')}</span>}
+                {stop.fixed && <span className="fixed-pill">{t('fixedBadge')}</span>}
               </div>
             </li>
           )

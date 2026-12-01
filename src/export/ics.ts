@@ -4,7 +4,7 @@
 import type { PlanResult, Trip } from '../types'
 import type { TFunc } from '../i18n'
 import { categoryLabelKey } from '../planner/categories'
-import { hhmmToMinutes } from '../utils/time'
+import { hhmmToMinutes, minutesToHHMM } from '../utils/time'
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')
@@ -58,6 +58,24 @@ export function buildIcs(trip: Trip, plan: PlanResult, t: TFunc): string {
       lines.push(foldLine(`DESCRIPTION:${escapeText(descParts.join(' / '))}`))
       lines.push(foldLine(`LOCATION:${escapeText(`${poi.name}, ${trip.destination}`)}`))
       lines.push(`GEO:${poi.lat.toFixed(5)};${poi.lng.toFixed(5)}`)
+      if (stop.fixed) lines.push(foldLine(`DESCRIPTION:${escapeText(t('fixedBadge'))}`))
+      lines.push('END:VEVENT')
+    }
+    // breaks become their own calendar blocks
+    for (const b of day.breaks) {
+      const end = minutesToHHMM(hhmmToMinutes(b.start) + b.minutes)
+      lines.push('BEGIN:VEVENT')
+      lines.push(`UID:${trip.id}-${day.date}-break-${b.kind}@plan-me-travel`)
+      lines.push(`DTSTAMP:${stamp()}`)
+      lines.push(`DTSTART:${icsDate(day.date, b.start)}`)
+      lines.push(`DTEND:${icsDate(day.date, end)}`)
+      lines.push(
+        foldLine(
+          `SUMMARY:${escapeText(
+            b.kind === 'lunch' ? t('lunchBreak') : t('coffeeBreak'),
+          )}`,
+        ),
+      )
       lines.push('END:VEVENT')
     }
   }

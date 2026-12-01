@@ -20,6 +20,12 @@ async function throttle(): Promise<void> {
   lastRequest = Date.now()
 }
 
+/** Pure: build the viewbox (left,top,right,bottom) around a point in degrees. */
+export function viewboxAround(lat: number, lng: number, degLat = 0.35): string {
+  const degLng = degLat / Math.max(0.25, Math.cos((lat * Math.PI) / 180))
+  return `${(lng - degLng).toFixed(4)},${(lat + degLat).toFixed(4)},${(lng + degLng).toFixed(4)},${(lat - degLat).toFixed(4)}`
+}
+
 function mapCategory(cat: string, type: string): Category {
   const c = `${cat}/${type}`
   if (/museum|aquarium|zoo|gallery|planetarium/.test(c)) return 'museum'
@@ -34,25 +40,46 @@ function mapCategory(cat: string, type: string): Category {
   return 'other'
 }
 
+/**
+ * Search places by name. When `near` is given, the search is bounded to a
+ * box around the trip destination (finds "Park" in Berlin, not in Bolivia);
+ * if that yields nothing, it automatically retries worldwide so events and
+ * one-off venues are still findable.
+ */
 export async function searchPlaces(
   query: string,
   lang: string,
   signal?: AbortSignal,
+  near?: { lat: number; lng: number },
 ): Promise<NominatimResult[]> {
   if (!query.trim()) return []
-  await throttle()
-  const url =
-    `${BASE}/search?format=jsonv2&limit=8&addressdetails=0&accept-language=${lang}` +
-    `&q=${encodeURIComponent(query)}`
-  const res = await fetch(url, { signal })
-  if (!res.ok) throw new Error(`nominatim ${res.status}`)
-  const json = (await res.json()) as Array<{
-    display_name: string
-    lat: string
-    lon: string
-    category?: string
-    type?: string
-  }>
+  const run = async (bounded: boolean): Promise<NominatimResult[]> => {
+    await throttle()
+    let url =
+      `${BASE}/search?format=jsonv2&limit=12&addressdetails=0&accept-language=${lang}` +
+      `&q=${encodeURIComponent(query)}`
+    if (bounded && near) {
+      url += `&viewbox=${encodeURIComponent(viewboxAround(near.lat, near.lng))}&bounded=1`
+    }
+    const res = await fetch(url, { signal })
+    if (!res.ok) throw new Error(`nominatim ${res.status}`)
+    return mapResults(await res.json())
+  }
+  if (near) {
+    const local = await run(true)
+    if (local.length > 0) return local
+    return run(false)
+  }
+  return run(false)
+}
+
+function mapResults(json: Array<{
+  display_name: string
+  lat: string
+  lon: string
+  category?: string
+  type?: string
+}>): NominatimResult[] {
   return json.map((r) => ({
     name: r.display_name.split(',')[0],
     lat: Number(r.lat),

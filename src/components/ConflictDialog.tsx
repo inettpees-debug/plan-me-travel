@@ -33,6 +33,10 @@ export default function ConflictDialog({
         return t('reasonNightWindow', { sunset: u.detail ?? '—' })
       case 'no-days':
         return t('reasonNoDays')
+      case 'fixed-outside-window':
+        return t('reasonFixedOutside')
+      case 'fixed-overlap':
+        return t('reasonFixedOverlap')
     }
   }
 

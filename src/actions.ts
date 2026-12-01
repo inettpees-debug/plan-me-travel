@@ -37,7 +37,14 @@ export function removePoiFromTrip(tripId: string, poiId: string): void {
 export function updatePoiInTrip(
   tripId: string,
   poiId: string,
-  patch: { category?: Category; durationMin?: number; priority?: Priority; name?: string },
+  patch: {
+    category?: Category
+    durationMin?: number
+    priority?: Priority
+    name?: string
+    fixedStart?: string
+    fixedDate?: string
+  },
 ): void {
   const store = useStore.getState()
   const trip = store.trips.find((t) => t.id === tripId)

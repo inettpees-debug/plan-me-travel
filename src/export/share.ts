@@ -13,12 +13,27 @@ export function buildPlanText(trip: Trip, plan: PlanResult, t: TFunc, lang: stri
   for (const day of plan.days) {
     lines.push(`${day.date} · ${weatherLine(day.weather, t, lang)}`)
     const stops = [...day.stops].sort((a, b) => hhmmToMinutes(a.start) - hhmmToMinutes(b.start))
-    for (const stop of stops) {
-      const poi = trip.pois[stop.poiIdx]
-      const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
-      const travel = leg ? ` (${t('travelBefore', { min: leg.minutes })})` : ''
-      lines.push(`  ${stop.start}–${stop.end}  ${poi.name}${travel}`)
-    }
+    const breakLines = day.breaks.map((b) => ({
+      start: b.start,
+      text:
+        b.kind === 'lunch'
+          ? t('lunchBreak')
+          : `${t('coffeeBreak')} (${b.minutes} ${t('minutes')})`,
+    }))
+    const stream: Array<{ start: string; line: string }> = [
+      ...stops.map((stop) => {
+        const poi = trip.pois[stop.poiIdx]
+        const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
+        const travel = leg ? ` (${t('travelBefore', { min: leg.minutes })})` : ''
+        const fixed = stop.fixed ? ` [${t('fixedBadge')}]` : ''
+        return {
+          start: stop.start,
+          line: `  ${stop.start}–${stop.end}  ${poi.name}${travel}${fixed}`,
+        }
+      }),
+      ...breakLines.map((b) => ({ start: b.start, line: `  ${b.start}  ${b.text}` })),
+    ].sort((a, b) => a.start.localeCompare(b.start))
+    for (const item of stream) lines.push(item.line)
     if (day.freeMinutes > 0) lines.push(`  ${t('freeTime')}: ${day.freeMinutes} ${t('minutes')}`)
     lines.push('')
   }

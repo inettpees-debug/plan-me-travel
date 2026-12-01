@@ -99,6 +99,36 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                         </button>
                       ))}
                     </div>
+                    <label className="small muted" htmlFor={`fx-${poi.id}`}>
+                      {t('fixedTime')}
+                    </label>
+                    <input
+                      id={`fx-${poi.id}`}
+                      className="poi-fixed-time"
+                      type="time"
+                      value={poi.fixedStart ?? ''}
+                      onChange={(e) =>
+                        updatePoiInTrip(trip.id, poi.id, {
+                          fixedStart: e.target.value || undefined,
+                        })
+                      }
+                    />
+                    <label className="small muted" htmlFor={`fd-${poi.id}`}>
+                      {t('fixedDate')}
+                    </label>
+                    <input
+                      id={`fd-${poi.id}`}
+                      className="poi-fixed-date"
+                      type="date"
+                      min={trip.startDate}
+                      max={trip.endDate}
+                      value={poi.fixedDate ?? ''}
+                      onChange={(e) =>
+                        updatePoiInTrip(trip.id, poi.id, {
+                          fixedDate: e.target.value || undefined,
+                        })
+                      }
+                    />
                     <button
                       className="link danger"
                       onClick={() => removePoiFromTrip(trip.id, poi.id)}

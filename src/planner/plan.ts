@@ -1,9 +1,11 @@
 // The planner: assigns places to days (weather, clustering, capacity),
-// sequences each day, times every stop (avoiding crowd peaks where possible,
-// moving night activities after sunset) and reports what does not fit.
+// then builds each day's timeline with fixed events as the chronological
+// backbone — free places fill the gaps around them, breaks (lunch/coffee)
+// land in their natural windows, and night activities wait for sunset.
 
 import type {
   PlanResult,
+  PlannedBreak,
   PlannedDay,
   PlannedStop,
   Poi,
@@ -15,23 +17,22 @@ import type {
 import { dateRange, hhmmToMinutes, minutesToHHMM, weekdayOf } from '../utils/time'
 import { classifyAll, isOutdoor, weatherPenalty } from './weather'
 import { BUSY_THRESHOLD, crowdLevel, isNightCategory } from './crowds'
-import { sequenceDay } from './sequence'
+import { nearestNeighbour, twoOpt } from './sequence'
 import { estimateMinutes, haversineKm } from '../api/osrm'
 
 interface PaceProfile {
   durationFactor: number
   perLegBuffer: number
-  lunchMin: number
 }
 
 function paceProfile(trip: Trip): PaceProfile {
   switch (trip.pace) {
     case 'relaxed':
-      return { durationFactor: 1.15, perLegBuffer: 10, lunchMin: 60 }
+      return { durationFactor: 1.15, perLegBuffer: 10 }
     case 'intense':
-      return { durationFactor: 0.85, perLegBuffer: 0, lunchMin: 30 }
+      return { durationFactor: 0.85, perLegBuffer: 0 }
     default:
-      return { durationFactor: 1, perLegBuffer: 0, lunchMin: 45 }
+      return { durationFactor: 1, perLegBuffer: 0 }
   }
 }
 
@@ -46,13 +47,23 @@ function maxWeatherPenalty(poi: Poi): number {
   return Math.max(...kinds.map((k) => weatherPenalty(poi.category, k)))
 }
 
+const LUNCH_WINDOW: [number, number] = [720, 870] // 12:00–14:30
+const COFFEE_WINDOW: [number, number] = [900, 1020] // 15:00–17:00
+const EST_TRAVEL = 20 // rough per-stop travel reserve during assignment
+
 /**
  * Build the full plan. Pure given (trip, weather, matrix) — no network here.
  */
 export function buildPlan(
   trip: Trip,
   rawWeather: WeatherDay[],
-  matrix: { mode: Trip['transport']; n: number; minutes(i: number, j: number): number; distanceKm(i: number, j: number): number; estimated: boolean },
+  matrix: {
+    mode: Trip['transport']
+    n: number
+    minutes(i: number, j: number): number
+    distanceKm(i: number, j: number): number
+    estimated: boolean
+  },
 ): PlanResult {
   const weather = classifyAll(rawWeather)
   const dates = dateRange(trip.startDate, trip.endDate)
@@ -60,11 +71,15 @@ export function buildPlan(
   const pace = paceProfile(trip)
   const dayStartMin = hhmmToMinutes(trip.dayStart)
   const dayEndMin = hhmmToMinutes(trip.dayEnd)
+  const lunchMin = trip.lunchMin ?? 45
+  const coffeeMin = trip.coffeeBreakMin ?? 0
   const pois = trip.pois
 
   const unplaced: Unplaced[] = []
   if (dates.length === 0) {
-    pois.forEach((_, poiIdx) => unplaced.push({ poiIdx, poiId: pois[poiIdx].id, reason: 'no-days' }))
+    pois.forEach((_, poiIdx) =>
+      unplaced.push({ poiIdx, poiId: pois[poiIdx].id, reason: 'no-days' }),
+    )
     return { days: [], unplaced, matrix, createdAt: Date.now() }
   }
 
@@ -79,69 +94,85 @@ export function buildPlan(
   }
   const dayCtx: DayCtx[] = dates.map((date) => {
     const w = weatherByDate.get(date) ?? unknownDay(date)
-    const sunsetMin = w.sunset ? hhmmToMinutes(w.sunset) : null
     return {
       date,
       weather: w,
-      sunsetMin,
+      sunsetMin: w.sunset ? hhmmToMinutes(w.sunset) : null,
       windowMin: dayEndMin - dayStartMin,
       assigned: [],
       loadMin: 0,
     }
   })
 
-  // -------- 2. assignment order: priority, then weather-picky first --------
+  // -------- 2. assignment order: fixed events first, then priority/weather --------
   const order = pois
     .map((_, i) => i)
     .sort((a, b) => {
+      const fixedA = pois[a].fixedStart ? 0 : 1
+      const fixedB = pois[b].fixedStart ? 0 : 1
+      if (fixedA !== fixedB) return fixedA - fixedB
       const ra = priorityRank(trip, a)
       const rb = priorityRank(trip, b)
       if (ra !== rb) return ra - rb
-      const pickA = maxWeatherPenalty(trip.pois[a])
-      const pickB = maxWeatherPenalty(trip.pois[b])
+      const pickA = maxWeatherPenalty(pois[a])
+      const pickB = maxWeatherPenalty(pois[b])
       if (pickA !== pickB) return pickB - pickA
-      return trip.pois[b].durationMin - trip.pois[a].durationMin
+      return pois[b].durationMin - pois[a].durationMin
     })
-
-  const estTravel = 20 // rough per-stop travel reserve during assignment
 
   for (const poiIdx of order) {
     const poi = pois[poiIdx]
     const dur = Math.round(poi.durationMin * pace.durationFactor)
     const night = isNightCategory(poi.category)
-    const outdoorRainyOnly = (kind: string) => isOutdoor(poi.category) && kind === 'rainy'
+    const fixedStartMin = poi.fixedStart ? hhmmToMinutes(poi.fixedStart) : null
+    const breaksReserve = lunchMin + (lunchMin > 0 && coffeeMin > 0 ? coffeeMin : 0)
 
     let bestDay = -1
     let bestScore = Infinity
     let blockedByWeather = false
+    let blockedFixedWindow = false
 
     for (let d = 0; d < dayCtx.length; d++) {
       const ctx = dayCtx[d]
+      // a fixed date pins the event to exactly that day
+      if (poi.fixedDate && ctx.date !== poi.fixedDate) continue
       const kind = ctx.weather.kind
-      // outdoor places are not scheduled on rainy days at all
-      if (outdoorRainyOnly(kind)) {
+      if (isOutdoor(poi.category) && kind === 'rainy') {
         blockedByWeather = true
         continue
       }
-      // night activities need a post-sunset window inside the day
+      // fixed events must fit inside the day window at their anchor time
+      if (fixedStartMin != null) {
+        if (fixedStartMin < dayStartMin || fixedStartMin + dur > dayEndMin) {
+          blockedFixedWindow = true
+          continue
+        }
+      }
       if (night) {
         if (ctx.sunsetMin == null) continue
         if (ctx.sunsetMin + dur > dayEndMin) continue
       }
-      const remaining = ctx.windowMin - ctx.loadMin
-      if (dur + estTravel > remaining) continue
+      const remaining =
+        ctx.windowMin - ctx.loadMin - (ctx.assigned.length >= 1 ? breaksReserve : 0)
+      if (dur + EST_TRAVEL > remaining) continue
       if (weatherPenalty(poi.category, kind) >= 100) continue
 
-      let geoPenalty = 0
-      if (ctx.assigned.length > 0) {
-        let minMin = Infinity
-        for (const other of ctx.assigned) {
-          const m = matrix.minutes(poiIdx, other)
-          if (m < minMin) minMin = m
-        }
-        geoPenalty = Math.min(30, minMin * 0.5)
+      // clustering: same area on the same day instead of crossing town daily.
+      // Joining a day costs half the average travel minutes to its places —
+      // cheaper than anchoring a new day at the city centre when the place
+      // fits the area, more expensive when it lies across town.
+      let geoPenalty: number
+      if (ctx.assigned.length === 0) {
+        geoPenalty =
+          estimateMinutes(haversineKm(poi, { lat: trip.lat, lng: trip.lng }), matrix.mode) * 0.5
+      } else {
+        const avg =
+          ctx.assigned.reduce((sum, o) => sum + matrix.minutes(poiIdx, o), 0) /
+          ctx.assigned.length
+        geoPenalty = Math.min(30, avg * 0.5)
       }
-      const score = weatherPenalty(poi.category, kind) * 2 + geoPenalty + ctx.loadMin / 120
+      const score =
+        weatherPenalty(poi.category, kind) * 2 + geoPenalty + ctx.loadMin / 90
       if (score < bestScore) {
         bestScore = score
         bestDay = d
@@ -149,8 +180,12 @@ export function buildPlan(
     }
 
     if (bestDay === -1) {
-      if (night) {
-        const sunsets = dayCtx.map((c) => c.sunsetMin).filter((s): s is number => s != null)
+      if (fixedStartMin != null && blockedFixedWindow) {
+        unplaced.push({ poiIdx, poiId: poi.id, reason: 'fixed-outside-window' })
+      } else if (night) {
+        const sunsets = dayCtx
+          .map((c) => c.sunsetMin)
+          .filter((s): s is number => s != null)
         unplaced.push({
           poiIdx,
           poiId: poi.id,
@@ -166,74 +201,86 @@ export function buildPlan(
     }
     const ctx = dayCtx[bestDay]
     ctx.assigned.push(poiIdx)
-    ctx.loadMin += dur + estTravel
+    ctx.loadMin += dur + EST_TRAVEL
   }
 
-  // -------- 3. sequence + timeline per day --------
+  // -------- 3. timeline per day --------
   const days: PlannedDay[] = dayCtx.map((ctx) => {
-    const weekday = weekdayOf(ctx.date)
-    const planned = buildDayTimeline(
-      ctx.assigned,
-      { weekday, sunsetMin: ctx.sunsetMin, dayStartMin, dayEndMin, pace },
+    const timeline = buildDayTimeline(ctx.assigned, {
+      weekday: weekdayOf(ctx.date),
+      sunsetMin: ctx.sunsetMin,
+      dayStartMin,
+      dayEndMin,
+      pace,
+      lunchMin,
+      coffeeMin,
       matrix,
       pois,
-      trip,
-    )
-    return {
-      date: ctx.date,
-      stops: planned.stops,
-      legs: planned.legs,
-      freeMinutes: planned.freeMinutes,
-      overbooked: planned.overbooked,
-      lunchStart: planned.lunchStart,
-      weather: ctx.weather,
+    })
+    // assigned places that did not fit any window are honest conflicts,
+    // never silent losses: overlapping fixed events get their own reason
+    for (const poiIdx of timeline.skipped) {
+      ctx.assigned = ctx.assigned.filter((i) => i !== poiIdx)
+      const isNight = isNightCategory(pois[poiIdx].category)
+      const reason = pois[poiIdx].fixedStart
+        ? 'fixed-overlap'
+        : isNight
+          ? 'night-window'
+          : 'day-full'
+      unplaced.push({
+        poiIdx,
+        poiId: pois[poiIdx].id,
+        reason,
+        detail: reason === 'night-window' && ctx.weather.sunset ? ctx.weather.sunset : undefined,
+      })
     }
+    return buildDayResult(timeline, ctx)
   })
 
-  // -------- 4. shed overflow: move lowest-priority stops of overbooked days to unplaced --------
+  // -------- 4. shed overflow: free stops only, never fixed events --------
   for (let d = 0; d < days.length; d++) {
     const day = days[d]
-    let spill: number[] = []
-    while (day.overbooked && day.stops.length > 0) {
-      // drop the least important, then the latest stop of that importance
+    const ctx = dayCtx[d]
+    while (day.overbooked && countSheddable(day, pois) > 0) {
       const worst = day.stops.reduce((worst, s) => {
+        if (pois[s.poiIdx].fixedStart) return worst
         const w = priorityRank(trip, s.poiIdx)
         const cur = priorityRank(trip, worst.poiIdx)
         if (w > cur) return s
         if (w === cur && s.start > worst.start) return s
         return worst
-      }, day.stops[0])
-      spill.push(worst.poiIdx)
-      const ctx = dayCtx[d]
+      }, day.stops.find((s) => !pois[s.poiIdx].fixedStart)!)
       ctx.assigned = ctx.assigned.filter((i) => i !== worst.poiIdx)
-      const weekday = weekdayOf(day.date)
-      const rebuilt = buildDayTimeline(
-        ctx.assigned,
-        { weekday, sunsetMin: ctx.sunsetMin, dayStartMin, dayEndMin, pace },
+      const rebuilt = buildDayTimeline(ctx.assigned, {
+        weekday: weekdayOf(day.date),
+        sunsetMin: ctx.sunsetMin,
+        dayStartMin,
+        dayEndMin,
+        pace,
+        lunchMin,
+        coffeeMin,
         matrix,
         pois,
-        trip,
-      )
-      day.stops = rebuilt.stops
-      day.legs = rebuilt.legs
-      day.freeMinutes = rebuilt.freeMinutes
-      day.overbooked = rebuilt.overbooked
-      day.lunchStart = rebuilt.lunchStart
-    }
-    spill.forEach((poiIdx) => {
+      })
+      Object.assign(day, buildDayResult(rebuilt, ctx))
       unplaced.push({
-        poiIdx,
-        poiId: pois[poiIdx].id,
-        reason: isNightCategory(pois[poiIdx].category) ? 'night-window' : 'day-full',
-        detail: isNightCategory(pois[poiIdx].category) && day.weather.sunset
+        poiIdx: worst.poiIdx,
+        poiId: pois[worst.poiIdx].id,
+        reason: isNightCategory(pois[worst.poiIdx].category)
+          ? 'night-window'
+          : 'day-full',
+        detail: isNightCategory(pois[worst.poiIdx].category) && day.weather.sunset
           ? day.weather.sunset
           : undefined,
       })
-    })
-    spill = []
+    }
   }
 
   return { days, unplaced, matrix, createdAt: Date.now() }
+}
+
+function countSheddable(day: PlannedDay, pois: Poi[]): number {
+  return day.stops.filter((s) => !pois[s.poiIdx].fixedStart).length
 }
 
 interface TimelineInput {
@@ -242,93 +289,260 @@ interface TimelineInput {
   dayStartMin: number
   dayEndMin: number
   pace: PaceProfile
+  lunchMin: number
+  coffeeMin: number
+  matrix: {
+    mode: Trip['transport']
+    n: number
+    minutes(i: number, j: number): number
+    distanceKm(i: number, j: number): number
+    estimated: boolean
+  }
+  pois: Poi[]
 }
 
-function buildDayTimeline(
-  assigned: number[],
-  ctx: TimelineInput,
-  matrix: { mode: Trip['transport']; n: number; minutes(i: number, j: number): number; distanceKm(i: number, j: number): number; estimated: boolean },
-  pois: Poi[],
-  trip: Trip,
-): { stops: PlannedStop[]; legs: TransitLeg[]; freeMinutes: number; overbooked: boolean; lunchStart: string } {
-  const nightIdxs = new Set(assigned.filter((i) => isNightCategory(pois[i].category)))
-  const centerMinutes = (i: number) =>
-    estimateMinutes(haversineKm(pois[i], { lat: trip.lat, lng: trip.lng }), matrix.mode)
-  const order = sequenceDay(assigned, nightIdxs, (i, j) => matrix.minutes(i, j), centerMinutes)
+interface TimelineResult {
+  stops: PlannedStop[]
+  legs: TransitLeg[]
+  breaks: PlannedBreak[]
+  freeMinutes: number
+  overbooked: boolean
+  /** assigned but not schedulable inside the windows — reported as conflicts */
+  skipped: number[]
+}
+
+/** a gap between (or around) fixed events with a hard end */
+interface Window {
+  from: number
+  to: number
+  startIdx: number | null // anchor POI the window starts from
+  endIdx: number | null // fixed POI at its end (null = day end)
+}
+
+/**
+ * Insert the lunch/coffee break when the stop being placed reaches into the
+ * break's natural window. The break starts at the window opening (or at the
+ * cursor when already past it) and shifts the stop accordingly. No-op when
+ * the break is disabled, already placed, or would push past the deadline.
+ */
+function shiftForBreak(
+  kind: PlannedBreak['kind'],
+  brkMin: number,
+  window: [number, number],
+  t: number,
+  start: number,
+  breaks: PlannedBreak[],
+  win: Window,
+  stopDur: number,
+): { t: number; start: number } {
+  if (brkMin <= 0 || breaks.some((b) => b.kind === kind)) return { t, start }
+  const [w0, w1] = window
+  // due when the next stop begins at/inside the window (or just before it)
+  if (start < w0 - 60 || start > w1) return { t, start }
+  const breakStart = Math.max(t, w0)
+  const shifted = start + (breakStart + brkMin - t)
+  if (shifted + stopDur > win.to) return { t, start }
+  breaks.push({ kind, start: minutesToHHMM(breakStart), minutes: brkMin })
+  return { t: breakStart + brkMin, start: shifted }
+}
+
+/**
+ * Timeline v2: fixed events are the chronological backbone; free places fill
+ * the windows before/between/after them; breaks land in their natural windows.
+ */
+function buildDayTimeline(assigned: number[], ctx: TimelineInput): TimelineResult {
+  const { matrix, pois, pace, dayStartMin, dayEndMin } = ctx
+  const fixed = assigned
+    .filter((i) => pois[i].fixedStart)
+    .sort((a, b) => hhmmToMinutes(pois[a].fixedStart!) - hhmmToMinutes(pois[b].fixedStart!))
+  const free = assigned.filter((i) => !pois[i].fixedStart)
+  const nightFree = free.filter((i) => isNightCategory(pois[i].category))
+  const dayFree = free.filter((i) => !isNightCategory(pois[i].category))
 
   const stops: PlannedStop[] = []
   const legs: TransitLeg[] = []
-  let t = ctx.dayStartMin
-  let lunchUsed = false
-  let lunchStart = ''
+  const breaks: PlannedBreak[] = []
+  const skipped: number[] = []
   let overbooked = false
+  let freeMinutes = 0
 
-  for (let k = 0; k < order.length; k++) {
-    const poiIdx = order[k]
-    const poi = pois[poiIdx]
-    const dur = Math.round(poi.durationMin * ctx.pace.durationFactor)
-    const isNight = nightIdxs.has(poiIdx)
+  // windows between (and around) fixed events; each ends at a hard deadline
+  const windows: Window[] = []
+  let prevEnd = dayStartMin
+  let prevIdx: number | null = null
+  for (const f of fixed) {
+    const fStart = hhmmToMinutes(pois[f].fixedStart!)
+    if (fStart > prevEnd) {
+      windows.push({ from: prevEnd, to: fStart, startIdx: prevIdx, endIdx: f })
+    }
+    prevEnd = fStart + Math.round(pois[f].durationMin * pace.durationFactor)
+    prevIdx = f
+  }
+  windows.push({ from: prevEnd, to: dayEndMin, startIdx: prevIdx, endIdx: null })
 
-    if (k > 0) {
-      const prev = order[k - 1]
-      const m = matrix.minutes(prev, poiIdx)
-      legs.push({
-        fromIdx: prev,
-        toIdx: poiIdx,
-        mode: matrix.mode,
-        minutes: m + ctx.pace.perLegBuffer,
-        distanceKm: matrix.distanceKm(prev, poiIdx),
+  const placed = new Set<number>(fixed)
+
+  for (let w = 0; w < windows.length; w++) {
+    const win = windows[w]
+    const isLast = w === windows.length - 1
+    const candidates = isLast ? [...dayFree, ...nightFree] : dayFree
+    const remaining = candidates.filter((i) => !placed.has(i))
+    const capacity = win.to - win.from
+    if (capacity < 15) {
+      if (isLast) freeMinutes += Math.max(0, win.to - win.from)
+      continue
+    }
+
+    // order this window's stops: nearest neighbour from the anchor, then 2-opt
+    let t = win.from
+    let cursor = win.startIdx
+    const chosen = orderWindow(remaining, cursor, matrix)
+    for (const idx of chosen) {
+      const dur = Math.round(pois[idx].durationMin * pace.durationFactor)
+      const travel = cursor == null ? 0 : matrix.minutes(cursor, idx) + pace.perLegBuffer
+      const isNight = isNightCategory(pois[idx].category)
+      let start = t + travel
+      if (isNight && ctx.sunsetMin != null) start = Math.max(start, ctx.sunsetMin)
+      // a break is due when this next stop reaches into its natural window
+      if (!isNight) {
+        ;({ t, start } = shiftForBreak('lunch', ctx.lunchMin, LUNCH_WINDOW, t, start, breaks, win, dur))
+        ;({ t, start } = shiftForBreak('coffee', ctx.coffeeMin, COFFEE_WINDOW, t, start, breaks, win, dur))
+        // crowd dodge within slack, never past the window's deadline
+        const room = win.to - start - dur
+        const crowdNow = crowdLevel(pois[idx].category, ctx.weekday, Math.floor(start / 60))
+        if (crowdNow >= 0.4 && room >= 30) {
+          const s30 = crowdLevel(pois[idx].category, ctx.weekday, Math.floor((start + 30) / 60))
+          const s60 = crowdLevel(pois[idx].category, ctx.weekday, Math.floor((start + 60) / 60))
+          if (room >= 60 && s60 < crowdNow - 0.15 && s60 <= s30 + 0.05) start += 60
+          else if (s30 < crowdNow - 0.15) start += 30
+        }
+      }
+      if (start + dur > win.to) continue // does not fit before this deadline;
+      // the stop stays a candidate for later windows and is reported once
+      // at the end if no window ever took it
+      if (cursor != null) {
+        legs.push({
+          fromIdx: cursor,
+          toIdx: idx,
+          mode: matrix.mode,
+          minutes: matrix.minutes(cursor, idx) + pace.perLegBuffer,
+          distanceKm: matrix.distanceKm(cursor, idx),
+        })
+      }
+      stops.push({
+        poiIdx: idx,
+        poiId: pois[idx].id,
+        start: minutesToHHMM(start),
+        end: minutesToHHMM(start + dur),
+        busy:
+          crowdLevel(pois[idx].category, ctx.weekday, Math.floor(start / 60)) >=
+          BUSY_THRESHOLD,
+        night: isNight,
+        fixed: false,
       })
-      t += m + ctx.pace.perLegBuffer
+      placed.add(idx)
+      t = start + dur
+      cursor = idx
     }
 
-    // lunch break once, when we are inside the midday window
-    if (!lunchUsed && t >= 720 && t <= 870 && k < order.length - 1) {
-      lunchStart = minutesToHHMM(t)
-      t += ctx.pace.lunchMin
-      lunchUsed = true
-    }
-
-    let start = t
-    if (isNight) {
-      if (ctx.sunsetMin == null) {
-        // no sunset data: plan at the day end as best effort
-        start = Math.max(t, ctx.dayEndMin - dur)
-      } else {
-        start = Math.max(t, ctx.sunsetMin)
+    // the window's fixed event (if any)
+    if (win.endIdx != null) {
+      const f = win.endIdx
+      const dur = Math.round(pois[f].durationMin * pace.durationFactor)
+      const fStart = hhmmToMinutes(pois[f].fixedStart!)
+      // break squeezed right before a fixed event is still useful
+      if (ctx.lunchMin > 0 && !breaks.some((b) => b.kind === 'lunch')) {
+        if (t >= LUNCH_WINDOW[0] && t <= LUNCH_WINDOW[1] && fStart - t >= ctx.lunchMin) {
+          breaks.push({ kind: 'lunch', start: minutesToHHMM(t), minutes: ctx.lunchMin })
+          t += ctx.lunchMin
+        }
       }
-    } else if (poi.category !== 'nightlife') {
-      // shift start up to 60 min to dodge a crowd peak when slack allows
-      const crowdNow = crowdLevel(poi.category, ctx.weekday, Math.floor(start / 60))
-      const room = ctx.dayEndMin - start - dur
-      if (crowdNow >= 0.4 && room >= 30) {
-        const shift30 = crowdLevel(poi.category, ctx.weekday, Math.floor((start + 30) / 60))
-        const shift60 = crowdLevel(poi.category, ctx.weekday, Math.floor((start + 60) / 60))
-        if (room >= 60 && crowd60Better(crowdNow, shift30, shift60)) start += 60
-        else if (shift30 < crowdNow - 0.15) start += 30
+      if (ctx.coffeeMin > 0 && !breaks.some((b) => b.kind === 'coffee')) {
+        if (t >= COFFEE_WINDOW[0] && t <= COFFEE_WINDOW[1] && fStart - t >= ctx.coffeeMin) {
+          breaks.push({ kind: 'coffee', start: minutesToHHMM(t), minutes: ctx.coffeeMin })
+          t += ctx.coffeeMin
+        }
       }
+      if (cursor != null) {
+        legs.push({
+          fromIdx: cursor,
+          toIdx: f,
+          mode: matrix.mode,
+          minutes: matrix.minutes(cursor, f) + pace.perLegBuffer,
+          distanceKm: matrix.distanceKm(cursor, f),
+        })
+      }
+      stops.push({
+        poiIdx: f,
+        poiId: pois[f].id,
+        start: minutesToHHMM(fStart),
+        end: minutesToHHMM(fStart + dur),
+        busy:
+          crowdLevel(pois[f].category, ctx.weekday, Math.floor(fStart / 60)) >=
+          BUSY_THRESHOLD,
+        night: isNightCategory(pois[f].category),
+        fixed: true,
+      })
+      t = fStart + dur
     }
 
-    const end = start + dur
-    const busy = crowdLevel(poi.category, ctx.weekday, Math.floor(start / 60)) >= BUSY_THRESHOLD
-    stops.push({
-      poiIdx,
-      poiId: poi.id,
-      start: minutesToHHMM(start),
-      end: minutesToHHMM(end),
-      busy,
-      night: isNight,
-    })
-    t = end
+    if (isLast) {
+      const lastEnd = stops.length > 0 ? hhmmToMinutes(stops[stops.length - 1].end) : win.from
+      freeMinutes += Math.max(0, dayEndMin - lastEnd)
+      if (t > dayEndMin) overbooked = true
+    }
   }
 
-  if (t > ctx.dayEndMin) overbooked = true
-  const freeMinutes = Math.max(0, ctx.dayEndMin - t)
-  return { stops, legs, freeMinutes, overbooked, lunchStart }
+  // everything assigned but never scheduled is reported once: overlapping
+  // fixed events (no window ever opened for them) and free stops that did
+  // not fit any window — deduplicated by deriving from the stops we built
+  const scheduled = new Set(stops.map((s) => s.poiIdx))
+  for (const i of assigned) {
+    if (!scheduled.has(i)) skipped.push(i)
+  }
+
+  stops.sort((a, b) => a.start.localeCompare(b.start))
+  return { stops, legs, breaks, freeMinutes, overbooked, skipped }
 }
 
-function crowd60Better(now: number, s30: number, s60: number): boolean {
-  return s60 < now - 0.15 && s60 <= s30 + 0.05
+/** Nearest-neighbour order of a window's candidates from an anchor point. */
+function orderWindow(
+  candidates: number[],
+  anchor: number | null,
+  matrix: TimelineInput['matrix'],
+): number[] {
+  if (candidates.length <= 1) return candidates
+  const minutes = (i: number, j: number) => matrix.minutes(i, j)
+  if (anchor == null) {
+    const ordered = nearestNeighbour(
+      candidates.length,
+      0,
+      (i, j) => minutes(candidates[i], candidates[j]),
+    ).map((i) => candidates[i])
+    return twoOpt(ordered, (i, j) => minutes(candidates[i], candidates[j]))
+  }
+  // pick the entry point nearest to the anchor, then chain and improve
+  const start = candidates.reduce(
+    (best, c, i) => (minutes(anchor, c) < minutes(anchor, candidates[best]) ? i : best),
+    0,
+  )
+  const rotated = [...candidates.slice(start), ...candidates.slice(0, start)]
+  const ordered = nearestNeighbour(rotated.length, 0, (i, j) =>
+    minutes(rotated[i], rotated[j]),
+  ).map((i) => rotated[i])
+  return twoOpt(ordered, (i, j) => minutes(i, j))
+}
+
+function buildDayResult(timeline: TimelineResult, ctx: { date: string; weather: WeatherDay }): PlannedDay {
+  return {
+    date: ctx.date,
+    stops: timeline.stops,
+    legs: timeline.legs,
+    breaks: timeline.breaks,
+    freeMinutes: timeline.freeMinutes,
+    overbooked: timeline.overbooked,
+    weather: ctx.weather,
+  }
 }
 
 function unknownDay(date: string): WeatherDay {

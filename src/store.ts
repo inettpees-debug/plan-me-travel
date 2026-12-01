@@ -55,6 +55,8 @@ export function emptyTrip(): Trip {
     transport: 'transit',
     pace: 'normal',
     pois: [],
+    lunchMin: 45,
+    coffeeBreakMin: 0,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   }

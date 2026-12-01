@@ -80,11 +80,15 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
     const ctrl = new AbortController()
     abortRef.current = ctrl
     setSearching(true)
+    setResults([])
     try {
-      const r = await searchPlaces(q, lang, ctrl.signal)
+      // bounded to the destination first, worldwide fallback inside the API
+      const r = await searchPlaces(q, lang, ctrl.signal, { lat: trip.lat, lng: trip.lng })
       setResults(r)
-    } catch {
-      if (!ctrl.signal.aborted) setResults([])
+    } catch (err) {
+      if (!ctrl.signal.aborted) {
+        useStore.getState().setToast(t('searchFailed'))
+      }
     } finally {
       setSearching(false)
     }

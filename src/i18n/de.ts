@@ -92,6 +92,8 @@ export const de = {
   reasonWeather: 'Wetter passt an keinem Tag ({detail})',
   reasonNightWindow: 'Abendfenster zu kurz (Sonnenuntergang {sunset})',
   reasonNoDays: 'Keine Reisetage',
+  reasonFixedOutside: 'Feste Uhrzeit liegt außerhalb des Tagesfensters',
+  reasonFixedOverlap: 'Überlappt einen anderen festen Termin',
   fixDrop: 'Streichen',
   fixShorter: '30 Min. kürzen',
   fixExtendDay: 'Tagesfenster bis 22:00',
@@ -129,6 +131,36 @@ export const de = {
   planSubject: 'Reiseplan: {name}',
   planHeader: 'Reiseplan für {name}',
   planWeatherLine: 'Wetter: {weather}, max. {max}°',
+  // Explorer
+  explorer: 'Entdecken',
+  explorerTitle: 'Umgebung entdecken',
+  explorerHint: 'Alle Orte der Umgebung aus OpenStreetMap – Community-gepflegt, ohne Werbung und bezahlte Platzierungen.',
+  explorerEmpty: 'Keine Orte gefunden. Radius oder Kategorie ändern.',
+  explorerError: 'OpenStreetMap-Abfrage fehlgeschlagen (der Server ist oft ausgelastet). Bitte später erneut versuchen.',
+  explorerLoading: 'OpenStreetMap durchsuchen…',
+  radius: 'Radius',
+  filterAll: 'Alle',
+  filterClassic: 'Klassiker',
+  filterHidden: 'Geheimtipp',
+  sortDistance: 'Entfernung',
+  sortFame: 'Bekanntheit',
+  fameLangs: '{n} Wikipedia-Sprachen',
+  littleKnown: 'wenig bekannt',
+  addToTrip: 'Hinzufügen',
+  // Search UX
+  searchBtn: 'Suchen',
+  searchFailed: 'Suche fehlgeschlagen. Bitte Internetverbindung prüfen.',
+  needsInternet: 'Alle Suchen brauchen Internet.',
+  destResolved: 'Zielort gesetzt: {name}',
+  destUnresolved: '„{name}“ nicht gefunden – bitte aus den Ergebnissen wählen.',
+  // Breaks
+  breaksTitle: 'Pausen',
+  coffeeBreak: 'Kaffeepause',
+  breaksHint: 'Minuten pro Tag, 0 = keine',
+  // Fixed events
+  fixedTime: 'Feste Uhrzeit',
+  fixedDate: 'Fester Tag',
+  fixedBadge: 'Fester Termin',
 }
 
 export type Dict = Record<keyof typeof de, string>

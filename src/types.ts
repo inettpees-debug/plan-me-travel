@@ -29,6 +29,10 @@ export interface Poi {
   durationMin: number
   priority: Priority
   note?: string
+  /** fixed start time HH:MM (concert, show, booking) — anchored, never moved */
+  fixedStart?: string
+  /** restrict to exactly this ISO date (YYYY-MM-DD) */
+  fixedDate?: string
 }
 
 export interface Trip {
@@ -47,6 +51,10 @@ export interface Trip {
   transport: TransportMode
   pace: Pace
   pois: Poi[]
+  /** lunch break minutes per day, 0 = none (default 45) */
+  lunchMin?: number
+  /** optional afternoon coffee break minutes per day, 0 = none */
+  coffeeBreakMin?: number
   /** UTC offset in seconds at the destination (from Open-Meteo), for transit lookups */
   tzOffsetSec?: number
   createdAt: number
@@ -86,17 +94,28 @@ export interface PlannedStop {
   /** scheduled inside a busy window (crowd level >= 0.6) */
   busy: boolean
   night: boolean
+  /** anchored at a user-defined fixed time */
+  fixed: boolean
+}
+
+export type BreakKind = 'lunch' | 'coffee'
+
+export interface PlannedBreak {
+  kind: BreakKind
+  /** HH:MM */
+  start: string
+  minutes: number
 }
 
 export interface PlannedDay {
   date: string
   stops: PlannedStop[]
   legs: TransitLeg[]
+  breaks: PlannedBreak[]
   /** minutes of the day window not filled */
   freeMinutes: number
   /** true when the day could not absorb everything assigned */
   overbooked: boolean
-  lunchStart: string
   weather: WeatherDay
 }
 
@@ -105,6 +124,8 @@ export type ConflictReason =
   | 'weather'
   | 'night-window'
   | 'no-days'
+  | 'fixed-outside-window'
+  | 'fixed-overlap'
 
 export interface Unplaced {
   poiIdx: number
@@ -139,4 +160,4 @@ export interface TransitAuthority {
   singleEur: number
 }
 
-export type View = 'setup' | 'places' | 'plan'
+export type View = 'setup' | 'places' | 'explore' | 'plan'

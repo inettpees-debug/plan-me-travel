@@ -803,7 +803,8 @@ select {
 }
 
 .busy-pill,
-.night-pill {
+.night-pill,
+.fixed-pill {
   font-size: 11px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -819,6 +820,91 @@ select {
 .night-pill {
   background: #eeeeee;
   color: #3d3d3d;
+}
+
+.fixed-pill {
+  background: #eef4fd;
+  color: #17457f;
+}
+
+.timeline-item.fixed {
+  border-left-color: #17457f;
+}
+
+.warning {
+  color: var(--negative);
+}
+
+.poi-fixed-time,
+.poi-fixed-date {
+  min-height: 28px;
+  padding: 2px 6px;
+}
+
+/* ---------- explorer ---------- */
+
+.explorer {
+  padding: 0 var(--pad) var(--pad);
+  overflow-y: auto;
+}
+
+.explorer-card {
+  max-width: 900px;
+  padding: var(--pad);
+}
+
+.explorer-head {
+  margin-bottom: 16px;
+}
+
+.explorer-head h2 {
+  margin-bottom: 4px;
+}
+
+.explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.explorer-state {
+  padding: 12px 0;
+}
+
+.explorer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.explorer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.explorer-item:last-child {
+  border-bottom: none;
+}
+
+.explorer-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.explorer-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------- weather badge ---------- */

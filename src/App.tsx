@@ -6,6 +6,7 @@ import type { Trip } from './types'
 import SetupView from './components/SetupView'
 import PlacesView from './components/PlacesView'
 import PlanView from './components/PlanView'
+import ExplorerView from './components/ExplorerView'
 
 export default function App() {
   const { t } = useT()
@@ -58,9 +59,10 @@ export default function App() {
     }
   }
 
-  const tabs: Array<{ id: typeof view; key: 'setup' | 'places' | 'plan' }> = [
+  const tabs: Array<{ id: typeof view; key: 'setup' | 'places' | 'explorer' | 'plan' }> = [
     { id: 'setup', key: 'setup' },
     { id: 'places', key: 'places' },
+    { id: 'explore', key: 'explorer' },
     { id: 'plan', key: 'plan' },
   ]
 
@@ -171,6 +173,7 @@ export default function App() {
             </header>
             {view === 'setup' && <SetupView trip={trip} />}
             {view === 'places' && <PlacesView trip={trip} />}
+            {view === 'explore' && <ExplorerView trip={trip} />}
             {view === 'plan' && <PlanView trip={trip} />}
           </>
         ) : (

@@ -13,9 +13,9 @@ function day(transitLegs: number): PlannedDay {
       minutes: 15,
       distanceKm: 3,
     })),
+    breaks: [],
     freeMinutes: 0,
     overbooked: false,
-    lunchStart: '',
     weather: {
       date: '2026-11-28',
       kind: 'nice',
