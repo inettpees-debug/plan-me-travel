@@ -98,7 +98,6 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
     addPoiToTrip(trip.id, p, 'nice')
     setToast(t('tripSaved'))
   }
-
   return (
     <div className="explorer">
       <section className="card explorer-card">

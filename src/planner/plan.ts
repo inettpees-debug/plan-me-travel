@@ -159,12 +159,12 @@ export function buildPlan(
 
       // clustering: same area on the same day instead of crossing town daily.
       // Joining a day costs half the average travel minutes to its places —
-      // cheaper than anchoring a new day at the city centre when the place
-      // fits the area, more expensive when it lies across town.
+      // cheaper than anchoring a new day at the accommodation (or city centre
+      // when no accommodation is set) when the place fits the area.
       let geoPenalty: number
       if (ctx.assigned.length === 0) {
-        geoPenalty =
-          estimateMinutes(haversineKm(poi, { lat: trip.lat, lng: trip.lng }), matrix.mode) * 0.5
+        const anchor = trip.accommodation ?? { lat: trip.lat, lng: trip.lng }
+        geoPenalty = estimateMinutes(haversineKm(poi, anchor), matrix.mode) * 0.5
       } else {
         const avg =
           ctx.assigned.reduce((sum, o) => sum + matrix.minutes(poiIdx, o), 0) /
@@ -214,6 +214,7 @@ export function buildPlan(
       pace,
       lunchMin,
       coffeeMin,
+      home: trip.accommodation ?? null,
       matrix,
       pois,
     })
@@ -259,6 +260,7 @@ export function buildPlan(
         pace,
         lunchMin,
         coffeeMin,
+        home: trip.accommodation ?? null,
         matrix,
         pois,
       })
@@ -291,6 +293,8 @@ interface TimelineInput {
   pace: PaceProfile
   lunchMin: number
   coffeeMin: number
+  /** home base (accommodation) — day routes start at its doorstep */
+  home: { lat: number; lng: number } | null
   matrix: {
     mode: Trip['transport']
     n: number
@@ -385,18 +389,25 @@ function buildDayTimeline(assigned: number[], ctx: TimelineInput): TimelineResul
   for (let w = 0; w < windows.length; w++) {
     const win = windows[w]
     const isLast = w === windows.length - 1
-    const candidates = isLast ? [...dayFree, ...nightFree] : dayFree
-    const remaining = candidates.filter((i) => !placed.has(i))
+    // night categories wait for sunset: they come after all day stops in
+    // the last window, whatever the route optimiser would prefer
+    const remainingDay = dayFree.filter((i) => !placed.has(i))
+    const remainingNight = nightFree.filter((i) => !placed.has(i))
     const capacity = win.to - win.from
     if (capacity < 15) {
       if (isLast) freeMinutes += Math.max(0, win.to - win.from)
       continue
     }
 
-    // order this window's stops: nearest neighbour from the anchor, then 2-opt
+    // order this window's stops: nearest neighbour from the anchor, then 2-opt.
+    // Night stops are appended after the optimised day chain — they wait for
+    // sunset anyway and must never be interleaved into the day route.
     let t = win.from
     let cursor = win.startIdx
-    const chosen = orderWindow(remaining, cursor, matrix)
+    const chosen = [
+      ...orderWindow(remainingDay, cursor, matrix, ctx),
+      ...remainingNight,
+    ]
     for (const idx of chosen) {
       const dur = Math.round(pois[idx].durationMin * pace.durationFactor)
       const travel = cursor == null ? 0 : matrix.minutes(cursor, idx) + pace.perLegBuffer
@@ -505,21 +516,33 @@ function buildDayTimeline(assigned: number[], ctx: TimelineInput): TimelineResul
   return { stops, legs, breaks, freeMinutes, overbooked, skipped }
 }
 
-/** Nearest-neighbour order of a window's candidates from an anchor point. */
+/**
+ * Nearest-neighbour order of a window's candidates from an anchor point.
+ * With no fixed-event anchor (day start), the accommodation — or the trip
+ * centre when no accommodation is set — decides the entry point, so the
+ * day's route starts at the home base's doorstep.
+ */
 function orderWindow(
   candidates: number[],
   anchor: number | null,
   matrix: TimelineInput['matrix'],
+  ctx: TimelineInput,
 ): number[] {
   if (candidates.length <= 1) return candidates
   const minutes = (i: number, j: number) => matrix.minutes(i, j)
   if (anchor == null) {
-    const ordered = nearestNeighbour(
-      candidates.length,
+    const home = ctx.home
+    const distHome = (idx: number) =>
+      home == null ? 0 : estimateMinutes(haversineKm(ctx.pois[idx], home), matrix.mode)
+    const entry = candidates.reduce(
+      (best, c, i) => (distHome(c) < distHome(candidates[best]) ? i : best),
       0,
-      (i, j) => minutes(candidates[i], candidates[j]),
-    ).map((i) => candidates[i])
-    return twoOpt(ordered, (i, j) => minutes(candidates[i], candidates[j]))
+    )
+    const rotated = [...candidates.slice(entry), ...candidates.slice(0, entry)]
+    const ordered = nearestNeighbour(rotated.length, 0, (i, j) =>
+      minutes(rotated[i], rotated[j]),
+    ).map((i) => rotated[i])
+    return twoOpt(ordered, (i, j) => minutes(i, j))
   }
   // pick the entry point nearest to the anchor, then chain and improve
   const start = candidates.reduce(

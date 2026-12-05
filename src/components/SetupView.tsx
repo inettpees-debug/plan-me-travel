@@ -16,6 +16,38 @@ export default function SetupView({ trip }: { trip: Trip }) {
   const [destSearching, setDestSearching] = useState(false)
   const [destWarning, setDestWarning] = useState<string | null>(null)
 
+  const [accomQuery, setAccomQuery] = useState('')
+  const [accomResults, setAccomResults] = useState<NominatimResult[]>([])
+  const [accomSearching, setAccomSearching] = useState(false)
+
+  async function searchAccom() {
+    const q = accomQuery.trim()
+    if (q.length < 3) {
+      setAccomResults([])
+      return
+    }
+    setAccomSearching(true)
+    try {
+      // bounded to the trip destination so "Hotel" finds local hotels
+      const results = await searchPlaces(q, lang, undefined, {
+        lat: trip.lat,
+        lng: trip.lng,
+      })
+      setAccomResults(results)
+    } catch {
+      setAccomResults([])
+      setToast(t('searchFailed'))
+    } finally {
+      setAccomSearching(false)
+    }
+  }
+
+  function pickAccom(r: NominatimResult) {
+    patch({ accommodation: { name: r.name, lat: r.lat, lng: r.lng } })
+    setAccomQuery(r.name)
+    setAccomResults([])
+  }
+
   function patch(p: Partial<Trip>) {
     updateTrip(trip.id, p)
     resetPlan()
@@ -133,6 +165,50 @@ export default function SetupView({ trip }: { trip: Trip }) {
           <p className="small muted">{t('needsInternet')}</p>
         </div>
 
+        <div className="field">
+          <label htmlFor="accom">{t('accomTitle')}</label>
+          <input
+            id="accom"
+            value={accomQuery || trip.accommodation?.name || ''}
+            placeholder={t('destinationHint')}
+            onChange={(e) => setAccomQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void searchAccom()
+            }}
+          />
+          <button type="button" className="link small" onClick={() => void searchAccom()}>
+            {t('searchBtn')}
+          </button>
+          {accomSearching && <p className="small muted">…</p>}
+          {accomResults.length > 0 && (
+            <ul className="result-list">
+              {accomResults.map((r) => (
+                <li key={`${r.lat},${r.lng},${r.name}`}>
+                  <button onClick={() => pickAccom(r)}>
+                    <span>{r.name}</span>
+                    <span className="small muted">
+                      {r.lat.toFixed(3)}, {r.lng.toFixed(3)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {trip.accommodation && (
+            <button
+              type="button"
+              className="link small"
+              onClick={() => {
+                patch({ accommodation: undefined })
+                setAccomQuery('')
+              }}
+            >
+              {t('accomRemove')}
+            </button>
+          )}
+          <p className="small muted">{t('accomHint')}</p>
+        </div>
+
         <div className="field-row">
           <div className="field">
             <label htmlFor="start">{t('dates')}</label>
@@ -206,6 +282,23 @@ export default function SetupView({ trip }: { trip: Trip }) {
           </div>
         </div>
         <p className="small muted">{t('breaksHint')}</p>
+
+        <div className="field">
+          <label htmlFor="budget">{t('budgetTitle')}</label>
+          <input
+            id="budget"
+            type="number"
+            min={0}
+            step={10}
+            value={trip.budgetEur ?? ''}
+            placeholder="—"
+            onChange={(e) => {
+              const v = e.target.value
+              patch({ budgetEur: v === '' ? undefined : Math.max(0, Number(v) || 0) })
+            }}
+          />
+          <p className="small muted">{t('budgetHint')}</p>
+        </div>
 
         <div className="field">
           <label>{t('transport')}</label>

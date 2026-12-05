@@ -129,6 +129,24 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                         })
                       }
                     />
+                    <label className="small muted" htmlFor={`cost-${poi.id}`}>
+                      {t('costField')}
+                    </label>
+                    <input
+                      id={`cost-${poi.id}`}
+                      className="poi-cost"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={poi.costEur ?? ''}
+                      placeholder="—"
+                      onChange={(e) =>
+                        updatePoiInTrip(trip.id, poi.id, {
+                          costEur:
+                            e.target.value === '' ? undefined : Math.max(0, Number(e.target.value) || 0),
+                        })
+                      }
+                    />
                     <button
                       className="link danger"
                       onClick={() => removePoiFromTrip(trip.id, poi.id)}

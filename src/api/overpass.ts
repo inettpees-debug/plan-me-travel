@@ -18,6 +18,8 @@ export interface ExplorerPlace {
   classicTag: boolean
   /** metres from the trip destination */
   distanceM: number
+  /** entry price in EUR when OSM carries a fee/charge tag */
+  costEur?: number
 }
 
 const MIRRORS = [
@@ -83,6 +85,12 @@ export function parseOverpass(
     if (!category) continue
     const classicTag = tags.tourism === 'attraction' || 'historic' in tags
     const qid = tags.wikidata?.startsWith('Q') ? tags.wikidata : undefined
+    // OSM often carries fee=yes/no; numeric charge tags are rare but used
+    let costEur: number | undefined
+    if (tags.charge) {
+      const n = Number(tags.charge.replace(/[^\d.,]/g, '').replace(',', '.'))
+      if (Number.isFinite(n) && n > 0) costEur = n
+    }
     out.push({
       key,
       name,
@@ -92,6 +100,7 @@ export function parseOverpass(
       wikidata: qid,
       classicTag,
       distanceM: haversineM(center, { lat, lng }),
+      costEur,
     })
   }
   return out

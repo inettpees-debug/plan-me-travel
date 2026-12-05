@@ -24,10 +24,13 @@ interface MapViewProps {
   selectedPoiId?: string | null
 }
 
-function markerIcon(label: string, variant: 'plain' | 'numbered' | 'selected'): L.DivIcon {
+function markerIcon(label: string, variant: 'plain' | 'numbered' | 'selected' | 'home'): L.DivIcon {
   return L.divIcon({
     className: `marker-wrap marker-${variant}`,
-    html: `<span class="marker-label">${label}</span>`,
+    html:
+      variant === 'home'
+        ? `<span class="marker-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg></span>`
+        : `<span class="marker-label">${label}</span>`,
     iconSize: [24, 24],
     iconAnchor: [12, 24],
   })
@@ -53,19 +56,26 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
 
   const plannedPoiIds = useMemo(() => new Set(plannedOrder.keys()), [plannedOrder])
 
-  // route geometry for the selected day
+  // route geometry for the selected day, starting (and ending) at the
+  // accommodation when one is set
   const [routeCoords, setRouteCoords] = useState<Array<[number, number]> | null>(null)
   useEffect(() => {
     let cancelled = false
     setRouteCoords(null)
     if (!day || day.stops.length < 2) return
-    const coords = [...day.stops]
-      .sort((a, b) => a.start.localeCompare(b.start))
-      .map((s) => {
-        const poi = trip.pois.find((p) => p.id === s.poiId)
-        return poi ? { lat: poi.lat, lng: poi.lng } : null
-      })
-      .filter((c): c is { lat: number; lng: number } => c != null)
+    const home = trip.accommodation
+      ? [{ lat: trip.accommodation.lat, lng: trip.accommodation.lng }]
+      : []
+    const coords = [
+      ...home,
+      ...[...day.stops]
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .map((s) => {
+          const poi = trip.pois.find((p) => p.id === s.poiId)
+          return poi ? { lat: poi.lat, lng: poi.lng } : null
+        })
+        .filter((c): c is { lat: number; lng: number } => c != null),
+    ]
     fetchRoute(coords, trip.transport).then((geom) => {
       if (cancelled) return
       setRouteCoords(geom && geom.length > 1 ? geom.map(([lng, lat]) => [lat, lng]) : null)
@@ -73,7 +83,7 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
     return () => {
       cancelled = true
     }
-  }, [day, trip.transport, trip.pois])
+  }, [day, trip.transport, trip.pois, trip.accommodation])
 
   async function doSearch(q: string) {
     abortRef.current?.abort()
@@ -134,6 +144,22 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
               return poi ? [poi.lat, poi.lng] : null
             }).filter((p): p is [number, number] => p != null)}
             pathOptions={{ color: '#1d5fbf', weight: 2, dashArray: '4 6' }}
+          />
+        )}
+
+        {trip.accommodation && (
+          <Marker
+            position={[trip.accommodation.lat, trip.accommodation.lng]}
+            icon={markerIcon('', 'home')}
+            title={trip.accommodation.name}
+            eventHandlers={{
+              click: () => {
+                if (pinMode) return
+                useStore.getState().setToast(
+                  `${t('homeBase')}: ${trip.accommodation?.name ?? ''}`,
+                )
+              },
+            }}
           />
         )}
 

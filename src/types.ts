@@ -33,6 +33,14 @@ export interface Poi {
   fixedStart?: string
   /** restrict to exactly this ISO date (YYYY-MM-DD) */
   fixedDate?: string
+  /** estimated entry price in EUR (user-editable; OSM fee tag when known) */
+  costEur?: number
+}
+
+export interface Accommodation {
+  name: string
+  lat: number
+  lng: number
 }
 
 export interface Trip {
@@ -51,6 +59,10 @@ export interface Trip {
   transport: TransportMode
   pace: Pace
   pois: Poi[]
+  /** home base: days start and end here when set */
+  accommodation?: Accommodation
+  /** total trip budget in EUR, undefined/0 = unlimited */
+  budgetEur?: number
   /** lunch break minutes per day, 0 = none (default 45) */
   lunchMin?: number
   /** optional afternoon coffee break minutes per day, 0 = none */
@@ -126,6 +138,7 @@ export type ConflictReason =
   | 'no-days'
   | 'fixed-outside-window'
   | 'fixed-overlap'
+  | 'budget-over'
 
 export interface Unplaced {
   poiIdx: number

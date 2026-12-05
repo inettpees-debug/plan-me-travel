@@ -37,6 +37,8 @@ export default function ConflictDialog({
         return t('reasonFixedOutside')
       case 'fixed-overlap':
         return t('reasonFixedOverlap')
+      case 'budget-over':
+        return t('reasonBudgetOver', { amount: u.detail ?? '—' })
     }
   }
 

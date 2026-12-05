@@ -6,7 +6,13 @@ import type { Category, Priority } from './types'
 
 export function addPoiToTrip(
   tripId: string,
-  poi: { name: string; lat: number; lng: number; category: Category },
+  poi: {
+    name: string
+    lat: number
+    lng: number
+    category: Category
+    costEur?: number
+  },
   priority: Priority = 'nice',
 ): string | null {
   const store = useStore.getState()
@@ -20,6 +26,7 @@ export function addPoiToTrip(
     category: poi.category,
     durationMin: DEFAULT_DURATION[poi.category],
     priority,
+    ...(poi.costEur != null ? { costEur: poi.costEur } : {}),
   }
   store.updateTrip(tripId, { pois: [...trip.pois, newPoi] })
   store.resetPlan()
@@ -44,6 +51,7 @@ export function updatePoiInTrip(
     name?: string
     fixedStart?: string
     fixedDate?: string
+    costEur?: number
   },
 ): void {
   const store = useStore.getState()

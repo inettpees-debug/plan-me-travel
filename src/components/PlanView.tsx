@@ -7,11 +7,13 @@ import { busyWindowLabel } from '../planner/crowds'
 import { dayPassAdvice } from '../planner/advice'
 import { fetchTransitConnection, type TransitConnection } from '../api/transit'
 import { localISOWithOffset } from '../utils/time'
+import { budgetSummary } from '../planner/budget'
 import MapView from './MapView'
 import WeatherBadge from './WeatherBadge'
 import ConflictDialog from './ConflictDialog'
 import { downloadIcs, downloadJson } from '../export/ics'
 import { buildPlanText, mailtoUrl, weatherLine } from '../export/share'
+import BoardingPass from '../export/boardingPass'
 import type { PlannedDay, Trip } from '../types'
 
 export default function PlanView({ trip }: { trip: Trip }) {
@@ -22,6 +24,7 @@ export default function PlanView({ trip }: { trip: Trip }) {
   const setToast = useStore((s) => s.setToast)
   const [activeDay, setActiveDay] = useState(0)
   const [conflictOpen, setConflictOpen] = useState(true)
+  const [passOpen, setPassOpen] = useState(false)
 
   // (re)build the plan when opening the view without one
   useEffect(() => {
@@ -56,6 +59,10 @@ export default function PlanView({ trip }: { trip: Trip }) {
   }
 
   const showConflict = plan && plan.unplaced.length > 0 && conflictOpen
+  const budget = useMemo(
+    () => (plan ? budgetSummary(trip, plan) : null),
+    [plan, trip],
+  )
 
   return (
     <div className="plan-view">
@@ -71,6 +78,25 @@ export default function PlanView({ trip }: { trip: Trip }) {
           </div>
         ) : (
           <>
+            {budget && budget.totalEur > 0 && (
+              <div className={`card budget-line${budget.overBudgetEur > 0 ? ' over' : ''}`}>
+                <span>
+                  {t('costsTotal')}: <strong>{fmtEur(budget.totalEur)}</strong>
+                </span>
+                <span className="small muted">
+                  {t('costsTransit')} {fmtEur(budget.transitEur)} · {t('costsEntries')}{' '}
+                  {fmtEur(budget.stopsEur)}
+                </span>
+                {budget.budgetEur != null && (
+                  <span className={`small ${budget.overBudgetEur > 0 ? 'warning' : 'muted'}`}>
+                    {t('budgetTitle')}: {fmtEur(budget.budgetEur)}
+                    {budget.overBudgetEur > 0 &&
+                      ` · ${fmtEur(budget.overBudgetEur)} ${t('costsOverBudget')}`}
+                  </span>
+                )}
+              </div>
+            )}
+
             <div className="day-tabs" role="tablist">
               {plan.days.map((d, i) => (
                 <button
@@ -121,11 +147,18 @@ export default function PlanView({ trip }: { trip: Trip }) {
             >
               {t('downloadIcs')}
             </button>
-            <button className="btn" onClick={() => downloadJson(trip)}>
-              {t('downloadJson')}
-            </button>
             <button className="btn" onClick={() => window.print()}>
               {t('printPlan')}
+            </button>
+            <button
+              className="btn btn-primary no-print"
+              disabled={!plan}
+              onClick={() => setPassOpen(true)}
+            >
+              {t('boardingPass')}
+            </button>
+            <button className="btn" onClick={() => downloadJson(trip)}>
+              {t('downloadJson')}
             </button>
             <a
               className="btn"
@@ -139,8 +172,11 @@ export default function PlanView({ trip }: { trip: Trip }) {
           </div>
           <p className="small muted">{t('emailNote')}</p>
         </div>
-        <MapView trip={trip} plan={plan} activeDay={activeDay} />
+      <MapView trip={trip} plan={plan} activeDay={activeDay} />
       </div>
+      {plan && passOpen && (
+        <BoardingPass trip={trip} plan={plan} onClose={() => setPassOpen(false)} />
+      )}
     </div>
   )
 }

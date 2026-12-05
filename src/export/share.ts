@@ -9,6 +9,9 @@ export function buildPlanText(trip: Trip, plan: PlanResult, t: TFunc, lang: stri
   const lines: string[] = []
   lines.push(t('planHeader', { name: trip.name || trip.destination }))
   lines.push(`${trip.startDate} – ${trip.endDate} · ${trip.destination}`)
+  if (trip.accommodation) {
+    lines.push(`${t('homeBase')}: ${trip.accommodation.name}`)
+  }
   lines.push('')
   for (const day of plan.days) {
     lines.push(`${day.date} · ${weatherLine(day.weather, t, lang)}`)

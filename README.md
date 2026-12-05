@@ -15,6 +15,17 @@ Reiseziele sammeln – den Tagesplan baut die App: um Wetter, Besucherzeiten,
   sortierbar nach Entfernung oder Bekanntheit
 - **Automatische Tagesplanung**: Outdoor-Ziele auf Schönwettertage, Museen auf
   Regentage, Lichtshows/Abendziele nach Sonnenuntergang (Open-Meteo)
+- **Budget**: Gesamt-Budget pro Reise; Kostenübersicht im Plan (ÖPNV-Tagespässe
+  + Eintritte); Warnung, wenn der Plan das Budget übersteigt. Eintrittspreise
+  sind Schätzungen (OSM-`fee`/`charge`-Tags, wo vorhanden, sonst manuell
+  pflegbar) – das Budget warnt, es plant nicht um
+- **Unterkunft als Hauptpunkt**: Unterkunft im Setup per Suche setzen; Tages-
+  routen starten an der Unterkunft, eigene Heimatbasis-Markierung auf der
+  Karte, Plantext/Kalender nennen sie als „Heimatbasis"
+- **Flugticket-Export**: der fertige Reiseplan als Boarding Pass (Druck/PDF)
+  mit Perforationslinien und **QR-Code**, der den kompletten Plan als Text
+  kodiert – überall scannbar, ohne Server. Wenn später Buchungen/Accounts
+  existieren, kann derselbe QR eine Link-Tree-URL tragen
 - **Feste Termine**: Konzerte & Co. mit fester Uhrzeit (optional festem Tag)
   bilden das chronologische Rückgrat des Tages – freie Ziele füllen die
   Lücken davor und dazwischen; feste Termine werden bei Konflikten nie
