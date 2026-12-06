@@ -8,10 +8,13 @@ export function classifyDay(precipProb: number, rainMm: number): WeatherKind {
   return 'nice'
 }
 
-/** Set `kind` on raw forecast days (idempotent, pure). */
+/** Set `kind` on raw forecast days (idempotent, pure). Days the forecast
+ *  had no data for (noForecast) stay 'unknown' — no invented classification. */
 export function classifyAll(days: WeatherDay[]): WeatherDay[] {
   return days.map((d) =>
-    d.kind === 'unknown' ? { ...d, kind: classifyDay(d.precipProb, d.rainMm) } : d,
+    d.kind === 'unknown' && !d.noForecast
+      ? { ...d, kind: classifyDay(d.precipProb, d.rainMm) }
+      : d,
   )
 }
 

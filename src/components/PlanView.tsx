@@ -8,12 +8,12 @@ import { dayPassAdvice } from '../planner/advice'
 import { fetchTransitConnection, type TransitConnection } from '../api/transit'
 import { localISOWithOffset } from '../utils/time'
 import { budgetSummary } from '../planner/budget'
+import { updatePoiInTrip } from '../actions'
 import MapView from './MapView'
 import WeatherBadge from './WeatherBadge'
 import ConflictDialog from './ConflictDialog'
-import { downloadIcs, downloadJson } from '../export/ics'
+import NumberField from './NumberField'
 import { buildPlanText, mailtoUrl, weatherLine } from '../export/share'
-import BoardingPass from '../export/boardingPass'
 import type { PlannedDay, Trip } from '../types'
 
 export default function PlanView({ trip }: { trip: Trip }) {
@@ -24,7 +24,8 @@ export default function PlanView({ trip }: { trip: Trip }) {
   const setToast = useStore((s) => s.setToast)
   const [activeDay, setActiveDay] = useState(0)
   const [conflictOpen, setConflictOpen] = useState(true)
-  const [passOpen, setPassOpen] = useState(false)
+  /** collapsed days, keyed by date (survives rebuilds) */
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 
   // (re)build the plan when opening the view without one
   useEffect(() => {
@@ -37,8 +38,6 @@ export default function PlanView({ trip }: { trip: Trip }) {
   useEffect(() => {
     if (activeDay >= (plan?.days.length ?? 0)) setActiveDay(0)
   }, [plan, activeDay])
-
-  const day = plan?.days[activeDay]
 
   const planText = useMemo(
     () => (plan ? buildPlanText(trip, plan, t, lang) : ''),
@@ -54,8 +53,47 @@ export default function PlanView({ trip }: { trip: Trip }) {
     }
   }
 
-  function copyPlan() {
-    navigator.clipboard?.writeText(planText).then(() => setToast(t('copied')))
+  function toggleDayCollapse(date: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(date)) next.delete(date)
+      else next.add(date)
+      return next
+    })
+  }
+
+  const allCollapsed =
+    plan != null && plan.days.length > 0 && plan.days.every((d) => collapsed.has(d.date))
+
+  function toggleAllDays() {
+    if (!plan) return
+    setCollapsed(allCollapsed ? new Set() : new Set(plan.days.map((d) => d.date)))
+  }
+
+  // ---- moving stops around: pins survive every rebuild ----
+
+  /** Move one position up/down inside the day: both stops get a pinnedOrder. */
+  function moveWithinDay(day: PlannedDay, pos: number, dir: -1 | 1) {
+    const sorted = [...day.stops].sort((a, b) => a.start.localeCompare(b.start))
+    const stop = sorted[pos]
+    const target = sorted[pos + dir]
+    if (!stop || !target) return
+    updatePoiInTrip(trip.id, stop.poiId, { pinnedOrder: pos + 1 + dir })
+    updatePoiInTrip(trip.id, target.poiId, { pinnedOrder: pos + 1 })
+  }
+
+  /** Move to the previous/next day: the stop gets that day pinned. */
+  function moveToDay(dayIndex: number, day: PlannedDay, pos: number, dir: -1 | 1) {
+    const targetDate = plan?.days[dayIndex + dir]?.date
+    const sorted = [...day.stops].sort((a, b) => a.start.localeCompare(b.start))
+    const stop = sorted[pos]
+    if (!targetDate || !stop) return
+    updatePoiInTrip(trip.id, stop.poiId, { pinnedDay: targetDate })
+  }
+
+  /** Drop the manual day/position pins (fixed times stay untouched). */
+  function unpinStop(poiId: string) {
+    updatePoiInTrip(trip.id, poiId, { pinnedDay: undefined, pinnedOrder: undefined })
   }
 
   const showConflict = plan && plan.unplaced.length > 0 && conflictOpen
@@ -97,29 +135,31 @@ export default function PlanView({ trip }: { trip: Trip }) {
               </div>
             )}
 
-            <div className="day-tabs" role="tablist">
-              {plan.days.map((d, i) => (
-                <button
-                  key={d.date}
-                  role="tab"
-                  aria-selected={i === activeDay}
-                  className={i === activeDay ? 'active' : ''}
-                  onClick={() => setActiveDay(i)}
-                >
-                  <span>
-                    {t('day')} {i + 1}
-                  </span>
-                  <WeatherBadge w={d.weather} />
-                </button>
-              ))}
+            <div className="plan-days-toolbar no-print">
+              <button className="link small" onClick={toggleAllDays}>
+                {allCollapsed ? t('expandAll') : t('collapseAll')}
+              </button>
             </div>
 
-            {day && (
-              <>
-                <DayTimeline trip={trip} day={day} dayIndex={activeDay} lang={lang} />
-                <TransitAdviceCard trip={trip} day={day} />
-              </>
-            )}
+            {plan.days.map((day, i) => (
+              <DayTimeline
+                key={day.date}
+                trip={trip}
+                day={day}
+                dayIndex={i}
+                totalDays={plan.days.length}
+                lang={lang}
+                collapsed={collapsed.has(day.date)}
+                isActive={i === activeDay}
+                onToggle={() => {
+                  setActiveDay(i)
+                  toggleDayCollapse(day.date)
+                }}
+                onMoveWithin={moveWithinDay}
+                onMoveToDay={moveToDay}
+                onUnpin={unpinStop}
+              />
+            ))}
 
             {showConflict && (
               <ConflictDialog
@@ -140,43 +180,17 @@ export default function PlanView({ trip }: { trip: Trip }) {
         <div className="export-panel card">
           <h2>{t('exportTitle')}</h2>
           <div className="export-actions">
-            <button
-              className="btn"
-              disabled={!plan}
-              onClick={() => plan && downloadIcs(trip, plan, t)}
-            >
-              {t('downloadIcs')}
-            </button>
-            <button className="btn" onClick={() => window.print()}>
-              {t('printPlan')}
-            </button>
-            <button
-              className="btn btn-primary no-print"
-              disabled={!plan}
-              onClick={() => setPassOpen(true)}
-            >
-              {t('boardingPass')}
-            </button>
-            <button className="btn" onClick={() => downloadJson(trip)}>
-              {t('downloadJson')}
-            </button>
             <a
-              className="btn"
+              className="btn btn-primary"
               href={plan ? mailtoUrl(t('planSubject', { name: trip.name || trip.destination }), planText) : '#'}
             >
               {t('emailPlan')}
             </a>
-            <button className="btn" disabled={!plan} onClick={copyPlan}>
-              {t('copyPlan')}
-            </button>
           </div>
           <p className="small muted">{t('emailNote')}</p>
         </div>
       <MapView trip={trip} plan={plan} activeDay={activeDay} />
       </div>
-      {plan && passOpen && (
-        <BoardingPass trip={trip} plan={plan} onClose={() => setPassOpen(false)} />
-      )}
     </div>
   )
 }
@@ -185,12 +199,26 @@ function DayTimeline({
   trip,
   day,
   dayIndex,
+  totalDays,
   lang,
+  collapsed,
+  isActive,
+  onToggle,
+  onMoveWithin,
+  onMoveToDay,
+  onUnpin,
 }: {
   trip: Trip
   day: PlannedDay
   dayIndex: number
+  totalDays: number
   lang: string
+  collapsed: boolean
+  isActive: boolean
+  onToggle: () => void
+  onMoveWithin: (day: PlannedDay, pos: number, dir: -1 | 1) => void
+  onMoveToDay: (dayIndex: number, day: PlannedDay, pos: number, dir: -1 | 1) => void
+  onUnpin: (poiId: string) => void
 }) {
   const { t } = useT()
   const stops = useMemo(
@@ -221,11 +249,17 @@ function DayTimeline({
   ].sort((a, b) => a.start.localeCompare(b.start))
 
   return (
-    <section className="card day-card">
-      <header className="day-head">
+    <section className={`card day-card${isActive ? ' day-active' : ''}`}>
+      <header className="day-head day-toggle" onClick={onToggle} role="button" tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') onToggle()
+        }}
+        aria-expanded={!collapsed}
+      >
         <h2>
           {t('day')} {dayIndex + 1} · {day.date}
         </h2>
+        <WeatherBadge w={day.weather} />
         <span className="small muted">{wLine}</span>
         {day.weather.sunset && (
           <span className="small muted">
@@ -238,75 +272,154 @@ function DayTimeline({
         {hasRealConnection(connections) && (
           <span className="small muted real-transit-flag">{t('transitRealNote')}</span>
         )}
+        <span className="chev small muted" aria-hidden="true">
+          {collapsed ? '▸' : '▾'}
+        </span>
       </header>
-      <ol className="timeline">
-        {items.map((item) => {
-          if (item.kind === 'break') {
-            return (
-              <li key={`break-${item.start}-${item.label}`} className="timeline-item lunch">
-                <div className="stop">
-                  <span className="stop-time mono">{item.start}</span>
-                  <span className="stop-name muted">{item.label}</span>
-                </div>
-              </li>
-            )
-          }
-          const stop = item.stop
-          const poi = trip.pois[stop.poiIdx]
-          if (!poi) return null
-          const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
-          const busyWindow = busyWindowLabel(poi.category, lang)
-          return (
-            <li
-              key={stop.poiId}
-              className={`timeline-item${stop.night ? ' night' : ''}${stop.fixed ? ' fixed' : ''}`}
-            >
-              {leg && (
-                <div className="leg small muted">
-                  {connections[stop.poiIdx] ? (
-                    t('transitReal', {
-                      mode: modeLabel(t, trip.transport),
-                      dep: connections[stop.poiIdx]!.dep,
-                      lines: connections[stop.poiIdx]!.lines.join(' · ') || '—',
-                      min: connections[stop.poiIdx]!.minutes,
-                    })
-                  ) : (
-                    t('transitLeg', {
-                      mode: modeLabel(t, trip.transport),
-                      min: leg.minutes,
-                      km: leg.distanceKm,
-                    })
+      {!collapsed && (
+        <>
+          <ol className="timeline">
+            {items.map((item) => {
+              if (item.kind === 'break') {
+                return (
+                  <li key={`break-${item.start}-${item.label}`} className="timeline-item lunch">
+                    <div className="stop">
+                      <span className="stop-time mono">{item.start}</span>
+                      <span className="stop-name muted">{item.label}</span>
+                    </div>
+                  </li>
+                )
+              }
+              const stop = item.stop
+              const poi = trip.pois[stop.poiIdx]
+              if (!poi) return null
+              const leg = day.legs.find((l) => l.toIdx === stop.poiIdx)
+              const busyWindow = busyWindowLabel(poi.category, lang)
+              return (
+                <li
+                  key={stop.poiId}
+                  className={`timeline-item${stop.night ? ' night' : ''}${stop.fixed ? ' fixed' : ''}`}
+                >
+                  {leg && (
+                    <div className="leg small muted">
+                      {connections[stop.poiIdx] ? (
+                        t('transitReal', {
+                          mode: modeLabel(t, leg.mode),
+                          dep: connections[stop.poiIdx]!.dep,
+                          lines: connections[stop.poiIdx]!.lines.join(' · ') || '—',
+                          min: connections[stop.poiIdx]!.minutes,
+                        })
+                      ) : (
+                        t('transitLeg', {
+                          mode: modeLabel(t, leg.mode),
+                          min: leg.minutes,
+                          km: leg.distanceKm,
+                        })
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-              <div className="stop">
-                <span className="stop-index mono">{item.index + 1}</span>
-                <span className="stop-time mono">
-                  {stop.start}–{stop.end}
-                </span>
-                <span className="stop-name">
-                  {poi.name}
-                  <span className="small muted"> {t(categoryLabelKey(poi.category))}</span>
-                </span>
-                {stop.busy && busyWindow && (
-                  <span
-                    className="busy-pill"
-                    title={t('busyWarning', {
-                      window: `${busyWindow.weekday ?? ''} ${busyWindow.hours}`.trim(),
-                    })}
-                  >
-                    {t('busyWarning', {
-                      window: `${busyWindow.weekday ?? ''} ${busyWindow.hours}`.trim(),
-                    })}
-                  </span>
-                )}
-                {stop.night && <span className="night-pill">{t('nightStop')}</span>}
-                {stop.fixed && <span className="fixed-pill">{t('fixedBadge')}</span>}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+                  <div className="stop">
+                    <span className="stop-index mono">{item.index + 1}</span>
+                    <span className="stop-time mono">
+                      {stop.start}–{stop.end}
+                    </span>
+                    <span className="stop-name">
+                      {poi.name}
+                      <span className="small muted"> {t(categoryLabelKey(poi.category))}</span>
+                    </span>
+                    {stop.busy && busyWindow && (
+                      <span
+                        className="busy-pill"
+                        title={t('busyWarning', {
+                          window: `${busyWindow.weekday ?? ''} ${busyWindow.hours}`.trim(),
+                        })}
+                      >
+                        {t('busyWarning', {
+                          window: `${busyWindow.weekday ?? ''} ${busyWindow.hours}`.trim(),
+                        })}
+                      </span>
+                    )}
+                    {stop.night && <span className="night-pill">{t('nightStop')}</span>}
+                    {stop.fixed && <span className="fixed-pill">{t('fixedBadge')}</span>}
+                    {stop.pinned && <span className="pinned-pill">{t('pinnedBadge')}</span>}
+                    <div className="stop-actions no-print">
+                      <button
+                        className="btn btn-small"
+                        title={t('moveUp')}
+                        aria-label={t('moveUp')}
+                        disabled={item.index === 0}
+                        onClick={() => onMoveWithin(day, item.index, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        className="btn btn-small"
+                        title={t('moveDown')}
+                        aria-label={t('moveDown')}
+                        disabled={item.index === stops.length - 1}
+                        onClick={() => onMoveWithin(day, item.index, 1)}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        className="btn btn-small"
+                        title={t('moveToPrevDay')}
+                        aria-label={t('moveToPrevDay')}
+                        disabled={dayIndex === 0}
+                        onClick={() => onMoveToDay(dayIndex, day, item.index, -1)}
+                      >
+                        ◀
+                      </button>
+                      <button
+                        className="btn btn-small"
+                        title={t('moveToNextDay')}
+                        aria-label={t('moveToNextDay')}
+                        disabled={dayIndex === totalDays - 1}
+                        onClick={() => onMoveToDay(dayIndex, day, item.index, 1)}
+                      >
+                        ▶
+                      </button>
+                      <NumberField
+                        className="stop-duration"
+                        min={15}
+                        step={15}
+                        emptyValue={15}
+                        ariaLabel={t('duration')}
+                        value={poi.durationMin}
+                        onCommit={(v) =>
+                          updatePoiInTrip(trip.id, stop.poiId, { durationMin: v ?? 15 })
+                        }
+                      />
+                      <input
+                        className="stop-fixed-time"
+                        type="time"
+                        aria-label={t('fixedTime')}
+                        value={poi.fixedStart ?? ''}
+                        onChange={(e) =>
+                          updatePoiInTrip(trip.id, stop.poiId, {
+                            fixedStart: e.target.value || undefined,
+                          })
+                        }
+                      />
+                      {(poi.pinnedDay != null || poi.pinnedOrder != null) && (
+                        <button
+                          className="btn btn-small"
+                          title={t('unpinStop')}
+                          aria-label={t('unpinStop')}
+                          onClick={() => onUnpin(stop.poiId)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+          <TransitAdviceCard trip={trip} day={day} />
+        </>
+      )}
     </section>
   )
 }
@@ -325,9 +438,10 @@ function modeLabel(t: ReturnType<typeof useT>['t'], mode: string): string {
 }
 
 /**
- * Real connections for each leg ending at a stop (keyed by the leg's target
- * poiIdx). Only active in transit mode; fetches run sequentially and the
- * cache in api/transit.ts deduplicates across day switches.
+ * Real connections for each transit leg ending at a stop (keyed by the leg's
+ * target poiIdx). Only active when transit is among the selected modes;
+ * fetches run sequentially and the cache in api/transit.ts deduplicates
+ * across day switches.
  */
 function useTransitConnections(
   trip: Trip,
@@ -338,12 +452,13 @@ function useTransitConnections(
   useEffect(() => {
     let cancelled = false
     setConnections({})
-    if (trip.transport !== 'transit' || day.legs.length === 0) return
+    if (!trip.transport.includes('transit') || day.legs.length === 0) return
 
     async function run() {
       const tz = trip.tzOffsetSec ?? 3600 // fall back to Central Europe
       const stopsByPoiIdx = new Map(day.stops.map((s) => [s.poiIdx, s]))
       for (const leg of day.legs) {
+        if (leg.mode !== 'transit') continue
         const from = trip.pois[leg.fromIdx]
         const to = trip.pois[leg.toIdx]
         const depStop = stopsByPoiIdx.get(leg.fromIdx)

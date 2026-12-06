@@ -3,7 +3,7 @@ import { budgetSummary } from './budget'
 import { buildQrPayload, QR_MAX_CHARS } from '../export/boardingPass'
 import { buildPlan } from './plan'
 import { estimateMinutes, haversineKm } from '../api/osrm'
-import type { Poi, PlanResult, Trip, TravelMatrix, WeatherDay } from '../types'
+import type { Poi, PlanResult, TransportMode, Trip, TravelMatrix, WeatherDay } from '../types'
 
 function poi(
   id: string,
@@ -37,7 +37,7 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
     endDate: '2026-11-28',
     dayStart: '09:00',
     dayEnd: '20:00',
-    transport: 'transit',
+    transport: ['transit'],
     pace: 'normal',
     pois,
     lunchMin: 45,
@@ -48,13 +48,14 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
   }
 }
 
-function matrix(pois: Poi[], mode: TravelMatrix['mode'] = 'foot'): TravelMatrix {
+function matrix(pois: Poi[], mode: TransportMode = 'foot'): TravelMatrix {
   const km = (i: number, j: number) => haversineKm(pois[i], pois[j])
   return {
-    mode,
+    modes: [mode],
     n: pois.length,
     minutes: (i, j) => estimateMinutes(km(i, j), mode),
     distanceKm: (i, j) => Math.round(km(i, j) * 10) / 10,
+    legMode: () => mode,
     estimated: true,
   }
 }
@@ -64,7 +65,7 @@ const NICE: WeatherDay[] = [
 ]
 
 function plan(t: Trip): PlanResult {
-  return buildPlan(t, NICE, matrix(t.pois, t.transport))
+  return buildPlan(t, NICE, matrix(t.pois, t.transport[0]))
 }
 
 describe('budgetSummary', () => {
@@ -75,7 +76,7 @@ describe('budgetSummary', () => {
         poi('b', 'Museum B', 52.5192, 13.4202, 'museum', { costEur: 12 }),
         poi('c', 'Kostenlos', 52.5194, 13.4204, 'park'),
       ],
-      { transport: 'transit' },
+      { transport: ['transit'] },
     )
     const s = budgetSummary(t, plan(t))
     expect(s.stopsEur).toBe(30)
@@ -87,7 +88,7 @@ describe('budgetSummary', () => {
   it('detects exceeding the budget and reports the difference', () => {
     const t = trip([poi('a', 'Teuer', 52.519, 13.42, 'museum', { costEur: 120 })], {
       budgetEur: 50,
-      transport: 'foot',
+      transport: ['foot'],
     })
     const s = budgetSummary(t, plan(t))
     expect(s.overBudgetEur).toBe(70)
@@ -96,7 +97,7 @@ describe('budgetSummary', () => {
 
   it('treats undefined/zero budget as unlimited', () => {
     const t = trip([poi('a', 'Teuer', 52.519, 13.42, 'museum', { costEur: 500 })], {
-      transport: 'foot',
+      transport: ['foot'],
       budgetEur: 0,
     })
     const s = budgetSummary(t, plan(t))
@@ -111,7 +112,7 @@ describe('budgetSummary', () => {
         poi('a', 'Museum A', 52.519, 13.42, 'museum', { costEur: 10, durationMin: 200 }),
         poi('b', 'Museum B', 52.54, 13.45, 'museum', { costEur: 99, durationMin: 200 }),
       ],
-      { dayStart: '09:00', dayEnd: '13:00', transport: 'foot', budgetEur: 100 },
+      { dayStart: '09:00', dayEnd: '13:00', transport: ['foot'], budgetEur: 100 },
     )
     const p = plan(t)
     expect(p.unplaced.length).toBeGreaterThan(0)

@@ -36,7 +36,7 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
     endDate: '2026-11-29',
     dayStart: '09:00',
     dayEnd: '20:00',
-    transport: 'foot',
+    transport: ['foot'],
     pace: 'normal',
     pois,
     lunchMin: 45,
@@ -50,10 +50,11 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
 function fakeMatrix(pois: Poi[]): TravelMatrix {
   const km = (i: number, j: number) => haversineKm(pois[i], pois[j])
   return {
-    mode: 'foot',
+    modes: ['foot'],
     n: pois.length,
     minutes: (i, j) => estimateMinutes(km(i, j), 'foot'),
     distanceKm: (i, j) => Math.round(km(i, j) * 10) / 10,
+    legMode: () => 'foot',
     estimated: true,
   }
 }

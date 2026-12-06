@@ -19,7 +19,7 @@ export interface BudgetSummary {
 
 export function budgetSummary(trip: Trip, plan: PlanResult): BudgetSummary {
   let transitEur = 0
-  if (trip.transport === 'transit') {
+  if (trip.transport.includes('transit')) {
     for (const day of plan.days) {
       const advice = dayPassAdvice(trip, day)
       const rides = advice.rides

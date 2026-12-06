@@ -12,6 +12,7 @@ export function addPoiToTrip(
     lng: number
     category: Category
     costEur?: number
+    wheelchair?: 'yes' | 'limited' | 'no'
   },
   priority: Priority = 'nice',
 ): string | null {
@@ -27,6 +28,7 @@ export function addPoiToTrip(
     durationMin: DEFAULT_DURATION[poi.category],
     priority,
     ...(poi.costEur != null ? { costEur: poi.costEur } : {}),
+    ...(poi.wheelchair != null ? { wheelchair: poi.wheelchair } : {}),
   }
   store.updateTrip(tripId, { pois: [...trip.pois, newPoi] })
   store.resetPlan()
@@ -51,7 +53,10 @@ export function updatePoiInTrip(
     name?: string
     fixedStart?: string
     fixedDate?: string
+    pinnedDay?: string
+    pinnedOrder?: number
     costEur?: number
+    wheelchair?: 'yes' | 'limited' | 'no'
   },
 ): void {
   const store = useStore.getState()

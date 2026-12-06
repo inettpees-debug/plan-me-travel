@@ -10,7 +10,13 @@ import {
 } from 'react-leaflet'
 import { useStore } from '../store'
 import { useT } from '../i18n'
-import { searchPlaces, reverseName, type NominatimResult } from '../api/nominatim'
+import {
+  FAR_RESULT_KM,
+  resultDistanceKm,
+  reverseName,
+  searchPlaces,
+  type NominatimResult,
+} from '../api/nominatim'
 import { fetchRoute } from '../api/osrm'
 import { addPoiToTrip, updatePoiInTrip } from '../actions'
 import type { PlanResult, Trip } from '../types'
@@ -42,6 +48,8 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
   const [results, setResults] = useState<NominatimResult[]>([])
   const [searching, setSearching] = useState(false)
   const [pinMode, setPinMode] = useState(false)
+  /** a far-away result waiting for the explicit "add anyway" confirmation */
+  const [confirmFar, setConfirmFar] = useState<NominatimResult | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   const day = plan?.days[activeDay]
@@ -76,7 +84,7 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
         })
         .filter((c): c is { lat: number; lng: number } => c != null),
     ]
-    fetchRoute(coords, trip.transport).then((geom) => {
+    fetchRoute(coords, trip.transport[0] ?? 'foot').then((geom) => {
       if (cancelled) return
       setRouteCoords(geom && geom.length > 1 ? geom.map(([lng, lat]) => [lat, lng]) : null)
     })
@@ -102,6 +110,25 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
     } finally {
       setSearching(false)
     }
+  }
+
+  /** Adds a result; far hits need the explicit confirmation step first —
+   *  generic names like "Oper" can silently match a wrong city otherwise. */
+  function takeResult(r: NominatimResult) {
+    if (resultDistanceKm(r, trip) > FAR_RESULT_KM) {
+      setConfirmFar(r)
+      return
+    }
+    addPoiToTrip(trip.id, r)
+    setResults([])
+    setQuery('')
+  }
+
+  function confirmFarAdd() {
+    if (confirmFar) addPoiToTrip(trip.id, confirmFar)
+    setConfirmFar(null)
+    setResults([])
+    setQuery('')
   }
 
   function handleMapClick(lat: number, lng: number) {
@@ -203,24 +230,42 @@ export default function MapView({ trip, plan, activeDay, selectedPoiId }: MapVie
           ↵
         </button>
         {searching && <span className="small muted">…</span>}
-        {results.length > 0 && (
+        {confirmFar ? (
+          <p className="small warning far-confirm">
+            {t('farResultQuestion', {
+              place: confirmFar.name,
+              km: resultDistanceKm(confirmFar, trip).toFixed(0),
+              dest: trip.destination || t('destination'),
+            })}
+            {' '}
+            <button className="btn btn-small" onClick={confirmFarAdd}>
+              {t('farResultAddAnyway')}
+            </button>{' '}
+            <button className="btn btn-small" onClick={() => setConfirmFar(null)}>
+              {t('cancel')}
+            </button>
+          </p>
+        ) : results.length > 0 ? (
           <ul className="result-list map-results">
-            {results.map((r) => (
-              <li key={`${r.lat},${r.lng},${r.name}`}>
-                <button
-                  onClick={() => {
-                    addPoiToTrip(trip.id, r)
-                    setResults([])
-                    setQuery('')
-                  }}
-                >
-                  <span>{r.name}</span>
-                  <span className="small muted">{categoryFallback(t, r.category)}</span>
-                </button>
-              </li>
-            ))}
+            {results.map((r) => {
+              const km = resultDistanceKm(r, trip)
+              const far = km > FAR_RESULT_KM
+              return (
+                <li key={`${r.lat},${r.lng},${r.name}`}>
+                  <button onClick={() => takeResult(r)}>
+                    <span>{r.name}</span>
+                    <span className="small muted">
+                      {categoryFallback(t, r.category)} · {km < 1 ? '<1' : km.toFixed(0)} km
+                    </span>
+                    {far && (
+                      <span className="small warning">{t('farResultHint')}</span>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
-        )}
+        ) : null}
       </div>
 
       <button

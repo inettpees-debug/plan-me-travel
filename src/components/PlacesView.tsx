@@ -2,15 +2,31 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { useT } from '../i18n'
 import { CATEGORIES, categoryLabelKey, DEFAULT_DURATION } from '../planner/categories'
-import { removePoiFromTrip, updatePoiInTrip } from '../actions'
+import { removePoiFromTrip, updatePoiInTrip, addPoiToTrip } from '../actions'
+import { haversineKm } from '../api/osrm'
 import MapView from './MapView'
+import NumberField from './NumberField'
+import PlaceInfo from './PlaceInfo'
 import type { Category, Priority, Trip } from '../types'
+
+/** how far from the destination saved ideas are still suggested */
+const SUGGEST_RADIUS_KM = 30
 
 export default function PlacesView({ trip }: { trip: Trip }) {
   const { t } = useT()
   const plan = useStore((s) => s.plan)
   const setView = useStore((s) => s.setView)
+  const setToast = useStore((s) => s.setToast)
+  const ideas = useStore((s) => s.ideas)
   const [activeDay, setActiveDay] = useState(0)
+  const [openInfo, setOpenInfo] = useState<string | null>(null)
+
+  // ideas worth suggesting for this trip: near the destination, not on the list
+  const inTripNames = new Set(trip.pois.map((p) => p.name.toLowerCase()))
+  const suggestions = ideas
+    .filter((i) => haversineKm(i, trip) <= SUGGEST_RADIUS_KM)
+    .filter((i) => !inTripNames.has(i.name.toLowerCase()))
+    .slice(0, 6)
 
   return (
     <div className="places">
@@ -32,6 +48,31 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                 {t('day')} {i + 1}
               </button>
             ))}
+          </div>
+        )}
+
+        {suggestions.length > 0 && (
+          <div className="inspo-suggest">
+            <p className="small muted">{t('inspoFromCollection')}:</p>
+            <div className="inspo-suggest-list">
+              {suggestions.map((idea) => (
+                <button
+                  key={idea.id}
+                  className="btn btn-small"
+                  onClick={() => {
+                    addPoiToTrip(trip.id, {
+                      name: idea.name,
+                      lat: idea.lat,
+                      lng: idea.lng,
+                      category: idea.category,
+                    })
+                    setToast(t('tripSaved'))
+                  }}
+                >
+                  + {idea.name}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -72,17 +113,15 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                     <label className="visually-hidden" htmlFor={`dur-${poi.id}`}>
                       {t('duration')}
                     </label>
-                    <input
+                    <NumberField
                       id={`dur-${poi.id}`}
                       className="poi-duration"
-                      type="number"
                       min={15}
                       step={15}
+                      emptyValue={15}
                       value={poi.durationMin}
-                      onChange={(e) =>
-                        updatePoiInTrip(trip.id, poi.id, {
-                          durationMin: Math.max(15, Number(e.target.value) || 15),
-                        })
+                      onCommit={(v) =>
+                        updatePoiInTrip(trip.id, poi.id, { durationMin: v ?? 15 })
                       }
                     />
                     <span className="small muted">{t('minutes')}</span>
@@ -132,20 +171,14 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                     <label className="small muted" htmlFor={`cost-${poi.id}`}>
                       {t('costField')}
                     </label>
-                    <input
+                    <NumberField
                       id={`cost-${poi.id}`}
                       className="poi-cost"
-                      type="number"
                       min={0}
                       step={1}
-                      value={poi.costEur ?? ''}
                       placeholder="—"
-                      onChange={(e) =>
-                        updatePoiInTrip(trip.id, poi.id, {
-                          costEur:
-                            e.target.value === '' ? undefined : Math.max(0, Number(e.target.value) || 0),
-                        })
-                      }
+                      value={poi.costEur}
+                      onCommit={(v) => updatePoiInTrip(trip.id, poi.id, { costEur: v })}
                     />
                     <button
                       className="link danger"
@@ -157,6 +190,16 @@ export default function PlacesView({ trip }: { trip: Trip }) {
                   </div>
                 </div>
                 {poi.name === t('locating') && <span className="small muted">{t('locating')}</span>}
+                <button
+                  className={`link small info-toggle${openInfo === poi.id ? ' active' : ''}`}
+                  aria-expanded={openInfo === poi.id}
+                  onClick={() => setOpenInfo(openInfo === poi.id ? null : poi.id)}
+                >
+                  {t('infoToggle')}
+                </button>
+                {openInfo === poi.id && (
+                  <PlaceInfo name={poi.name} lat={poi.lat} lng={poi.lng} />
+                )}
               </li>
             ))}
           </ul>

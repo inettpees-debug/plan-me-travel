@@ -816,7 +816,8 @@ select {
 
 .busy-pill,
 .night-pill,
-.fixed-pill {
+.fixed-pill,
+.pinned-pill {
   font-size: 11px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -837,6 +838,67 @@ select {
 .fixed-pill {
   background: #eef4fd;
   color: #17457f;
+}
+
+.pinned-pill {
+  background: #eef4fd;
+  color: #17457f;
+}
+
+/* ---------- plan overview: collapsible days, stop actions ---------- */
+
+.plan-days-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.day-toggle {
+  cursor: pointer;
+  user-select: none;
+}
+
+.day-toggle:hover {
+  color: var(--text);
+}
+
+.day-card.day-active {
+  border-color: var(--control);
+}
+
+.chev {
+  margin-left: auto;
+  flex: none;
+}
+
+.stop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.stop-actions .btn-small {
+  padding: 0 6px;
+  line-height: 22px;
+}
+
+.stop-duration {
+  width: 64px;
+  height: 24px;
+  padding: 0 6px;
+}
+
+.stop-fixed-time {
+  height: 24px;
+  padding: 0 4px;
+}
+
+@media print {
+  .stop-actions,
+  .plan-days-toolbar {
+    display: none !important;
+  }
 }
 
 .timeline-item.fixed {
@@ -1114,6 +1176,167 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- place info (Wikipedia + map preview) ---------- */
+
+.info-toggle {
+  align-self: flex-start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+
+.info-toggle.active {
+  color: var(--data);
+}
+
+.place-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.place-info-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.place-info-head img {
+  width: 88px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  flex: none;
+}
+
+.place-info-title {
+  font-weight: 500;
+}
+
+.place-info-text {
+  margin: 0;
+  color: var(--text);
+  max-width: 64ch;
+}
+
+.minimap {
+  height: 150px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.minimap-shell {
+  height: 100%;
+  width: 100%;
+  background: var(--raised);
+}
+
+.minimap-credit {
+  margin: 0;
+}
+
+/* ---------- inspiration board ---------- */
+
+.inspo-card {
+  padding: 16px;
+}
+
+.inspo-head {
+  margin-bottom: 8px;
+}
+
+.inspo-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.inspo-search input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.inspo-results {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+
+.inspo-empty {
+  padding: 24px 0;
+}
+
+.inspo-grid {
+  columns: 220px;
+  column-gap: var(--gap);
+}
+
+.inspo-item {
+  break-inside: avoid;
+  margin-bottom: var(--gap);
+  padding: 0;
+  overflow: hidden;
+}
+
+.inspo-item img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.inspo-item-nopic {
+  height: 0;
+}
+
+.inspo-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+
+.inspo-item-name {
+  font-weight: 500;
+}
+
+.inspo-note {
+  resize: vertical;
+  font: inherit;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.inspo-item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inspo-suggest {
+  margin-bottom: 12px;
+}
+
+.inspo-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* ---------- weather badge ---------- */

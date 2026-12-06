@@ -58,8 +58,10 @@ export function weatherLine(w: WeatherDay, t: TFunc, lang: string): string {
         : w.kind === 'cloudy'
           ? t('weatherCloudy')
           : t('weatherUnknown')
-  const parts = [kind, `${w.tempMax}°`]
-  if (w.code) parts.push(wmoText(w.code, lang))
+  // days without forecast data show no temperature — never an invented 0°
+  const parts = [kind]
+  if (w.tempMax != null && !w.noForecast) parts.push(`${w.tempMax}°`)
+  if (w.code && !w.noForecast) parts.push(wmoText(w.code, lang))
   return parts.join(' · ')
 }
 

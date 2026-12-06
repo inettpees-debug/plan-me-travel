@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Lang, PlanResult, Trip, View, WeatherDay } from './types'
+import type { InspoIdea, Lang, PlanResult, Trip, View, WeatherDay } from './types'
 
 interface AppState {
   lang: Lang
@@ -13,6 +13,8 @@ interface AppState {
   weatherError: string | null
   weatherTripKey: string
   toast: string | null
+  /** global inspiration board, independent of trips */
+  ideas: InspoIdea[]
 
   setLang: (lang: Lang) => void
   setView: (view: View) => void
@@ -26,6 +28,9 @@ interface AppState {
   setPlanning: (v: boolean) => void
   setWeather: (days: WeatherDay[], tripKey: string, error?: string | null) => void
   resetPlan: () => void
+  addIdea: (idea: Omit<InspoIdea, 'id' | 'addedAt'>) => string
+  removeIdea: (id: string) => void
+  updateIdea: (id: string, patch: Partial<InspoIdea>) => void
 }
 
 function uid(): string {
@@ -52,7 +57,7 @@ export function emptyTrip(): Trip {
     endDate: isoInDays(16),
     dayStart: '09:00',
     dayEnd: '20:00',
-    transport: 'transit',
+    transport: ['transit'],
     pace: 'normal',
     pois: [],
     lunchMin: 45,
@@ -60,6 +65,25 @@ export function emptyTrip(): Trip {
     createdAt: Date.now(),
     updatedAt: Date.now(),
   }
+}
+
+/**
+ * Pure: upgrade persisted state written before the multi-mode change
+ * (version 0 stored `transport: 'transit'`, now an array of modes).
+ * Missing/invalid values fall back to the old default.
+ */
+export function migratePersisted(persisted: unknown, version: number): unknown {
+  if (version >= 1) return persisted
+  const state = persisted as { trips?: Array<Record<string, unknown>> }
+  if (Array.isArray(state?.trips)) {
+    state.trips = state.trips.map((tr) => ({
+      ...tr,
+      transport: Array.isArray(tr.transport)
+        ? tr.transport
+        : [typeof tr.transport === 'string' ? tr.transport : 'transit'],
+    }))
+  }
+  return state
 }
 
 export const useStore = create<AppState>()(
@@ -75,6 +99,7 @@ export const useStore = create<AppState>()(
       weatherError: null,
       weatherTripKey: '',
       toast: null,
+      ideas: [],
 
       setLang: (lang) => set({ lang }),
       setView: (view) => set({ view }),
@@ -132,14 +157,31 @@ export const useStore = create<AppState>()(
       setWeather: (days, tripKey, error = null) =>
         set({ weather: days, weatherTripKey: tripKey, weatherError: error }),
       resetPlan: () => set({ plan: null }),
+
+      addIdea: (idea) => {
+        const id = uid()
+        set((s) => ({
+          ideas: [...s.ideas, { ...idea, id, addedAt: Date.now() }],
+        }))
+        return id
+      },
+      removeIdea: (id) =>
+        set((s) => ({ ideas: s.ideas.filter((i) => i.id !== id) })),
+      updateIdea: (id, patch) =>
+        set((s) => ({
+          ideas: s.ideas.map((i) => (i.id === id ? { ...i, ...patch } : i)),
+        })),
     }),
     {
       name: 'plan-me-travel-v1',
+      version: 1,
+      migrate: migratePersisted,
       partialize: (s) => ({
         lang: s.lang,
         trips: s.trips,
         activeTripId: s.activeTripId,
         view: s.view,
+        ideas: s.ideas,
       }),
     },
   ),

@@ -7,6 +7,7 @@ import SetupView from './components/SetupView'
 import PlacesView from './components/PlacesView'
 import PlanView from './components/PlanView'
 import ExplorerView from './components/ExplorerView'
+import InspoView from './components/InspoView'
 
 export default function App() {
   const { t } = useT()
@@ -50,6 +51,10 @@ export default function App() {
         ...emptyTrip(),
         ...parsed,
         id: parsed.id || Math.random().toString(36).slice(2),
+        // pre-multi-select backups store a single mode — normalize it
+        transport: Array.isArray(parsed.transport)
+          ? parsed.transport
+          : [parsed.transport ?? 'transit'],
         updatedAt: Date.now(),
       }
       upsertTrip(imported)
@@ -59,11 +64,12 @@ export default function App() {
     }
   }
 
-  const tabs: Array<{ id: typeof view; key: 'setup' | 'places' | 'explorer' | 'plan' }> = [
+  const tabs: Array<{ id: typeof view; key: 'setup' | 'places' | 'explorer' | 'plan' | 'inspo' }> = [
     { id: 'setup', key: 'setup' },
     { id: 'places', key: 'places' },
     { id: 'explore', key: 'explorer' },
     { id: 'plan', key: 'plan' },
+    { id: 'inspo', key: 'inspo' },
   ]
 
   return (
@@ -175,6 +181,7 @@ export default function App() {
             {view === 'places' && <PlacesView trip={trip} />}
             {view === 'explore' && <ExplorerView trip={trip} />}
             {view === 'plan' && <PlanView trip={trip} />}
+            {view === 'inspo' && <InspoView trip={trip} />}
           </>
         ) : (
           <Welcome />

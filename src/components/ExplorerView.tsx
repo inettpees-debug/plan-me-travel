@@ -9,6 +9,7 @@ import {
 import { fetchFame } from '../api/wikidata'
 import { addPoiToTrip } from '../actions'
 import { categoryLabelKey } from '../planner/categories'
+import PlaceInfo from './PlaceInfo'
 import type { Category, Trip } from '../types'
 type SortKey = 'distance' | 'fame'
 type FilterKey = 'all' | 'classic' | 'hidden'
@@ -95,9 +96,24 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
   }, [trips, activeTripId])
 
   function addPlace(p: ExplorerPlace) {
-    addPoiToTrip(trip.id, p, 'nice')
+    addPoiToTrip(
+      trip.id,
+      {
+        name: p.name,
+        lat: p.lat,
+        lng: p.lng,
+        category: p.category,
+        ...(p.costEur != null ? { costEur: p.costEur } : {}),
+        ...(p.wheelchair != null ? { wheelchair: p.wheelchair } : {}),
+      },
+      'nice',
+    )
     setToast(t('tripSaved'))
   }
+
+  // which place's info view is expanded (only one at a time — keeps the
+  // list scannable and avoids many lazy loads at once)
+  const [openInfo, setOpenInfo] = useState<string | null>(null)
   return (
     <div className="explorer">
       <section className="card explorer-card">
@@ -201,13 +217,39 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
                           ? t('littleKnown')
                           : ''}
                     </span>
+                    <button
+                      className={`link small info-toggle${openInfo === p.key ? ' active' : ''}`}
+                      aria-expanded={openInfo === p.key}
+                      onClick={() => setOpenInfo(openInfo === p.key ? null : p.key)}
+                    >
+                      {t('infoToggle')}
+                    </button>
+                    {openInfo === p.key && (
+                      <PlaceInfo name={p.name} lat={p.lat} lng={p.lng} qid={p.wikidata} />
+                    )}
                   </div>
                   <button
                     className="btn btn-small"
                     disabled={added}
                     onClick={() => addPlace(p)}
                   >
-                    {added ? '✓' : t('addToTrip')}
+                    {added ? (
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 12.5l5 5L20 7" />
+                      </svg>
+                    ) : (
+                      t('addToTrip')
+                    )}
                   </button>
                 </li>
               )

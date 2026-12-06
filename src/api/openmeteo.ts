@@ -37,15 +37,28 @@ export async function fetchForecast(
   if (!res.ok) throw new Error(`open-meteo ${res.status}`)
   const json = (await res.json()) as OpenMeteoDaily
   const d = json.daily
-  const days: WeatherDay[] = d.time.map((date, i) => ({
-    date,
-    kind: 'unknown' as const,
-    precipProb: d.precipitation_probability_max[i] ?? 0,
-    rainMm: d.precipitation_sum[i] ?? 0,
-    tempMax: Math.round(d.temperature_2m_max[i] ?? 0),
-    tempMin: Math.round(d.temperature_2m_min[i] ?? 0),
-    sunset: (d.sunset[i] ?? '').slice(11, 16),
-    code: d.weather_code[i] ?? 0,
-  }))
+  const days: WeatherDay[] = d.time.map((date, i) => {
+    // Open-Meteo returns null for dates outside its forecast range — keep
+    // them as honest "no forecast" days instead of inventing 0° values
+    const noForecast =
+      d.temperature_2m_max[i] == null &&
+      d.precipitation_probability_max[i] == null &&
+      d.weather_code[i] == null
+    return {
+      date,
+      kind: 'unknown' as const,
+      precipProb: d.precipitation_probability_max[i] ?? 0,
+      rainMm: d.precipitation_sum[i] ?? 0,
+      ...(noForecast ? { noForecast: true as const } : {}),
+      ...(d.temperature_2m_max[i] != null
+        ? { tempMax: Math.round(d.temperature_2m_max[i] as number) }
+        : {}),
+      ...(d.temperature_2m_min[i] != null
+        ? { tempMin: Math.round(d.temperature_2m_min[i] as number) }
+        : {}),
+      sunset: (d.sunset[i] ?? '').slice(11, 16),
+      code: d.weather_code[i] ?? 0,
+    }
+  })
   return { days, utcOffsetSec: json.utc_offset_seconds ?? 0 }
 }

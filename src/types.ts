@@ -19,6 +19,16 @@ export type TransportMode = 'foot' | 'bike' | 'transit' | 'car'
 
 export type Pace = 'relaxed' | 'normal' | 'intense'
 
+/** Travel restrictions the user can switch on for a trip. */
+export interface Restrictions {
+  /** exclude places OSM marks as wheelchair=no, plan more slack */
+  wheelchair: boolean
+  /** more time per place and between stops, like a relaxed pace */
+  slowPace: boolean
+  /** exclude loud evening categories (nightlife) */
+  quiet: boolean
+}
+
 export interface Poi {
   id: string
   name: string
@@ -33,8 +43,14 @@ export interface Poi {
   fixedStart?: string
   /** restrict to exactly this ISO date (YYYY-MM-DD) */
   fixedDate?: string
+  /** user-pinned day (ISO date) from the plan view's move buttons */
+  pinnedDay?: string
+  /** user-pinned position within the day (1-based), set by move up/down */
+  pinnedOrder?: number
   /** estimated entry price in EUR (user-editable; OSM fee tag when known) */
   costEur?: number
+  /** OSM wheelchair tag, when known — used by the wheelchair restriction */
+  wheelchair?: 'yes' | 'limited' | 'no'
 }
 
 export interface Accommodation {
@@ -56,7 +72,9 @@ export interface Trip {
   /** local time HH:MM */
   dayStart: string
   dayEnd: string
-  transport: TransportMode
+  /** selected transport modes — any of them may be used per leg;
+   *  first entry is the primary (route drawing, fallbacks) */
+  transport: TransportMode[]
   pace: Pace
   pois: Poi[]
   /** home base: days start and end here when set */
@@ -67,6 +85,8 @@ export interface Trip {
   lunchMin?: number
   /** optional afternoon coffee break minutes per day, 0 = none */
   coffeeBreakMin?: number
+  /** travel restrictions (wheelchair, slow pace, quiet places) */
+  restrictions?: Restrictions
   /** UTC offset in seconds at the destination (from Open-Meteo), for transit lookups */
   tzOffsetSec?: number
   createdAt: number
@@ -80,11 +100,16 @@ export interface WeatherDay {
   kind: WeatherKind
   precipProb: number
   rainMm: number
-  tempMax: number
-  tempMin: number
+  /** daily high — undefined when the forecast had no value for this day */
+  tempMax?: number
+  /** daily low — undefined when the forecast had no value for this day */
+  tempMin?: number
   /** local time HH:MM, '' if unknown */
   sunset: string
   code: number
+  /** true when Open-Meteo had no data for this day (outside its range) —
+   *  the day stays kind 'unknown' and never shows invented values */
+  noForecast?: boolean
 }
 
 export type LegMode = TransportMode
@@ -108,6 +133,8 @@ export interface PlannedStop {
   night: boolean
   /** anchored at a user-defined fixed time */
   fixed: boolean
+  /** user moved this stop (day or position) — a manual override */
+  pinned: boolean
 }
 
 export type BreakKind = 'lunch' | 'coffee'
@@ -139,6 +166,9 @@ export type ConflictReason =
   | 'fixed-outside-window'
   | 'fixed-overlap'
   | 'budget-over'
+  | 'wheelchair'
+  | 'quiet'
+  | 'pinned-outside'
 
 export interface Unplaced {
   poiIdx: number
@@ -149,11 +179,14 @@ export interface Unplaced {
 }
 
 export interface TravelMatrix {
-  mode: TransportMode
+  /** selected modes; first = primary (route drawing, heuristics) */
+  modes: TransportMode[]
   n: number
   minutes(i: number, j: number): number
   distanceKm(i: number, j: number): number
-  /** true when OSRM was reachable, false when estimated */
+  /** mode achieving the fastest time for this leg */
+  legMode(i: number, j: number): LegMode
+  /** true when at least one leg relies on estimates */
   estimated: boolean
 }
 
@@ -173,4 +206,18 @@ export interface TransitAuthority {
   singleEur: number
 }
 
-export type View = 'setup' | 'places' | 'explore' | 'plan'
+export type View = 'setup' | 'places' | 'explore' | 'plan' | 'inspo'
+
+/** A saved travel idea on the inspiration board (independent of any trip). */
+export interface InspoIdea {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  category: Category
+  /** free text — why it is on the board */
+  note?: string
+  /** Commons thumbnail, when Wikipedia had one */
+  imageUrl?: string
+  addedAt: number
+}

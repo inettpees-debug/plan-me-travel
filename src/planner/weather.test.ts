@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { classifyDay, weatherPenalty, isOutdoor } from './weather'
+import { classifyAll, classifyDay, weatherPenalty, isOutdoor } from './weather'
 import { crowdLevel, isNightCategory } from './crowds'
+import type { WeatherDay } from '../types'
 
 describe('classifyDay', () => {
   it('marks dry days as nice', () => {
@@ -14,6 +15,21 @@ describe('classifyDay', () => {
   })
   it('treats 30% as cloudy', () => {
     expect(classifyDay(30, 0.2)).toBe('cloudy')
+  })
+})
+
+describe('classifyAll', () => {
+  it('keeps days without forecast data as unknown — no invented "nice"', () => {
+    const days: WeatherDay[] = [
+      { date: '2026-04-01', kind: 'unknown', precipProb: 0, rainMm: 0, sunset: '', code: 0, noForecast: true },
+    ]
+    expect(classifyAll(days)[0].kind).toBe('unknown')
+  })
+  it('still classifies days the forecast covers', () => {
+    const days: WeatherDay[] = [
+      { date: '2026-04-01', kind: 'unknown', precipProb: 80, rainMm: 5, sunset: '', code: 63 },
+    ]
+    expect(classifyAll(days)[0].kind).toBe('rainy')
   })
 })
 

@@ -16,6 +16,7 @@ export const de = {
   planAction: 'Plan erstellen',
   replan: 'Neu planen',
   planning: 'Plane…',
+  inspo: 'Inspo',
   // Setup form
   tripName: 'Name der Reise',
   destination: 'Zielort',
@@ -25,6 +26,7 @@ export const de = {
   dayWindow: 'Tagesfenster',
   dayWindowHint: 'Planungszeit am Tag, z. B. 09:00–20:00',
   transport: 'Verkehrsmittel',
+  transportMultiHint: 'Mehrere möglich – pro Etappe zählt das schnellste gewählte Mittel.',
   pace: 'Reiserhythmus',
   paceRelaxed: 'Entspannt',
   paceNormal: 'Normal',
@@ -133,15 +135,11 @@ export const de = {
   transitGeneric: 'Preise und Tagespässe beim örtlichen Verkehrsverbund prüfen.',
   // Exports
   exportTitle: 'Plan mitnehmen',
-  downloadIcs: 'Kalenderdatei (.ics)',
-  downloadJson: 'Reise sichern (.json)',
   importJson: 'Reise laden (.json)',
-  printPlan: 'Drucken / PDF',
   emailPlan: 'Per E-Mail senden',
-  copyPlan: 'Plantext kopieren',
-  copied: 'Kopiert.',
   emailNote: 'Öffnet dein E-Mail-Programm mit dem fertigen Plan.',
-  emailTooLong: 'Der Plan ist lang – als PDF anhängen empfiehlt sich.',
+  // boarding pass component (dormant until the QR link-tree backend phase)
+  printPlan: 'Drucken / PDF',
   // Footer / misc
   demoData: 'Beispieldaten zum Ausprobieren',
   loadDemo: 'Berlin-Demo laden',
@@ -176,14 +174,50 @@ export const de = {
   needsInternet: 'Alle Suchen brauchen Internet.',
   destResolved: 'Zielort gesetzt: {name}',
   destUnresolved: '„{name}“ nicht gefunden – bitte aus den Ergebnissen wählen.',
+  cancel: 'Abbrechen',
+  farResultHint: 'Achtung: weit vom Reiseziel entfernt',
+  farResultQuestion: '„{place}“ liegt {km} km von „{dest}“ entfernt. Trotzdem übernehmen?',
+  farResultAddAnyway: 'Trotzdem übernehmen',
   // Breaks
   breaksTitle: 'Pausen',
   coffeeBreak: 'Kaffeepause',
   breaksHint: 'Minuten pro Tag, 0 = keine',
+  // Restrictions
+  restrictionsTitle: 'Einschränkungen',
+  restrictWheelchair: 'Rollstuhl',
+  restrictSlow: 'Langsam unterwegs',
+  restrictQuiet: 'Keine lauten Orte',
+  restrictionsHint: 'Rollstuhl: als nicht zugänglich markierte Orte werden ehrlich ausgeschlossen (OSM-Daten lückenhaft).',
+  reasonWheelchair: 'Laut OpenStreetMap nicht rollstuhlgerecht',
+  reasonQuiet: 'Abendveranstaltungen wegen „keine lauten Orte“ ausgeschlossen',
+  reasonPinnedOutside: 'Festgelegter Tag liegt außerhalb des Reisezeitraums',
   // Fixed events
   fixedTime: 'Feste Uhrzeit',
   fixedDate: 'Fester Tag',
   fixedBadge: 'Fester Termin',
+  // Plan overview controls
+  moveUp: 'Früher am Tag',
+  moveDown: 'Später am Tag',
+  moveToPrevDay: 'Vortag',
+  moveToNextDay: 'Folgetag',
+  unpinStop: 'Festlegung lösen',
+  pinnedBadge: 'Von dir festgelegt',
+  collapseAll: 'Alle Tage einklappen',
+  expandAll: 'Alle Tage ausklappen',
+  // Place info
+  infoToggle: 'Info',
+  infoLoading: 'Beschreibung wird geladen…',
+  infoNoText: 'Keine Beschreibung gefunden – Karte prüfen.',
+  wikipediaOpen: 'Wikipedia öffnen',
+  // Inspiration board
+  inspoTitle: 'Reiseideen sammeln',
+  inspoHint: 'Ort suchen und merken – egal wohin. Beim Planen einer Reise schlägt die App passende Orte aus deiner Sammlung vor.',
+  inspoSearchPlaceholder: 'Reiseziel oder Ort träumen… z. B. Kyoto, Island, Roadtrip',
+  inspoEmpty: 'Noch keine Ideen. Suche oben und merke Orte für später.',
+  inspoNotePlaceholder: 'Warum willst du hin? (Notiz)',
+  inspoAddToTrip: 'In diese Reise',
+  inspoSaved: 'Idee gemerkt.',
+  inspoFromCollection: 'Passende Orte aus deiner Sammlung',
 }
 
 export type Dict = Record<keyof typeof de, string>

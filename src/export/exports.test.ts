@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildIcs } from './ics'
-import { buildPlanText } from './share'
+import { buildPlanText, weatherLine } from './share'
 import { makeT } from '../i18n'
 import { buildPlan } from '../planner/plan'
 import { estimateMinutes, haversineKm } from '../api/osrm'
-import type { Poi, Trip, PlanResult } from '../types'
+import type { Poi, Trip, PlanResult, WeatherDay } from '../types'
 
 function demoPoi(id: string, name: string, lat: number, lng: number, category: Poi['category']): Poi {
   return { id, name, lat, lng, category, durationMin: 60, priority: 'nice' }
@@ -24,7 +24,7 @@ function trip(): Trip {
     endDate: '2026-11-28',
     dayStart: '09:00',
     dayEnd: '18:00',
-    transport: 'foot',
+    transport: ['foot'],
     pace: 'normal',
     pois: [
       demoPoi('a', 'Brandenburger Tor', 52.5163, 13.3777, 'sightseeing'),
@@ -37,11 +37,12 @@ function trip(): Trip {
 
 function plan(tr = trip()): PlanResult {
   const matrix = {
-    mode: 'foot' as const,
+    modes: ['foot' as const],
     n: tr.pois.length,
     minutes: (i: number, j: number) =>
       estimateMinutes(haversineKm(tr.pois[i], tr.pois[j]), 'foot'),
     distanceKm: (i: number, j: number) => haversineKm(tr.pois[i], tr.pois[j]),
+    legMode: () => 'foot' as const,
     estimated: true,
   }
   const rawWeather = [
@@ -91,5 +92,38 @@ describe('buildPlanText', () => {
     p.unplaced = [{ poiIdx: 1, poiId: 'b', reason: 'day-full' }]
     const text = buildPlanText(t, p, makeT('de'), 'de')
     expect(text).toContain('Museumsinsel')
+  })
+})
+
+describe('weatherLine', () => {
+  it('never shows an invented 0° for days without forecast data', () => {
+    const w: WeatherDay = {
+      date: '2027-04-01',
+      kind: 'unknown',
+      precipProb: 0,
+      rainMm: 0,
+      sunset: '',
+      code: 0,
+      noForecast: true,
+    }
+    const line = weatherLine(w, makeT('de'), 'de')
+    expect(line).not.toContain('°')
+    expect(line).toContain('Keine Vorhersage')
+  })
+
+  it('shows the temperature for days the forecast covers', () => {
+    const w: WeatherDay = {
+      date: '2026-12-05',
+      kind: 'nice',
+      precipProb: 5,
+      rainMm: 0,
+      tempMax: 8,
+      tempMin: 2,
+      sunset: '16:00',
+      code: 1,
+    }
+    const line = weatherLine(w, makeT('de'), 'de')
+    expect(line).toContain('8°')
+    expect(line).toContain('Überwiegend klar')
   })
 })

@@ -18,7 +18,7 @@ function base(): Trip {
     endDate: addDays(today, 12),
     dayStart: '09:00',
     dayEnd: '21:00',
-    transport: 'transit',
+    transport: ['transit'],
     pace: 'normal',
     pois: [],
     createdAt: Date.now(),

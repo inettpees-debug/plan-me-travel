@@ -1,12 +1,25 @@
 // Nominatim geocoding (search + reverse), rate-limited and debounced by callers.
 
 import type { Category } from '../types'
+import { haversineKm } from './osrm'
 
 export interface NominatimResult {
   name: string
   lat: number
   lng: number
   category: Category
+}
+
+/** results farther than this from the trip destination look wrong for the
+ *  trip (worldwide-fallback hit) and need an explicit confirmation */
+export const FAR_RESULT_KM = 25
+
+/** Pure: distance in km between a search result and the trip destination. */
+export function resultDistanceKm(
+  r: { lat: number; lng: number },
+  center: { lat: number; lng: number },
+): number {
+  return haversineKm(center, r)
 }
 
 const BASE = 'https://nominatim.openstreetmap.org'

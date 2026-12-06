@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { useT } from '../i18n'
-import { searchPlaces, type NominatimResult } from '../api/nominatim'
-import type { Trip } from '../types'
+import {
+  FAR_RESULT_KM,
+  resultDistanceKm,
+  searchPlaces,
+  type NominatimResult,
+} from '../api/nominatim'
+import NumberField from './NumberField'
+import type { TransportMode, Trip } from '../types'
 
 export default function SetupView({ trip }: { trip: Trip }) {
   const { t, lang } = useT()
@@ -19,6 +25,8 @@ export default function SetupView({ trip }: { trip: Trip }) {
   const [accomQuery, setAccomQuery] = useState('')
   const [accomResults, setAccomResults] = useState<NominatimResult[]>([])
   const [accomSearching, setAccomSearching] = useState(false)
+  /** far-away accommodation hit waiting for the explicit confirmation */
+  const [confirmFarAccom, setConfirmFarAccom] = useState<NominatimResult | null>(null)
 
   async function searchAccom() {
     const q = accomQuery.trim()
@@ -42,10 +50,21 @@ export default function SetupView({ trip }: { trip: Trip }) {
     }
   }
 
+  /** Far hits ask first — the accommodation anchors every day route, a
+   *  wrong city would silently bend the whole plan. */
   function pickAccom(r: NominatimResult) {
+    if (resultDistanceKm(r, trip) > FAR_RESULT_KM) {
+      setConfirmFarAccom(r)
+      return
+    }
+    applyAccom(r)
+  }
+
+  function applyAccom(r: NominatimResult) {
     patch({ accommodation: { name: r.name, lat: r.lat, lng: r.lng } })
     setAccomQuery(r.name)
     setAccomResults([])
+    setConfirmFarAccom(null)
   }
 
   function patch(p: Partial<Trip>) {
@@ -106,12 +125,23 @@ export default function SetupView({ trip }: { trip: Trip }) {
     setDestWarning(null)
   }
 
-  const transports: Array<{ id: Trip['transport']; key: 'modeFoot' | 'modeBike' | 'modeTransit' | 'modeCar' }> = [
+  const transports: Array<{ id: TransportMode; key: 'modeFoot' | 'modeBike' | 'modeTransit' | 'modeCar' }> = [
     { id: 'foot', key: 'modeFoot' },
     { id: 'bike', key: 'modeBike' },
     { id: 'transit', key: 'modeTransit' },
     { id: 'car', key: 'modeCar' },
   ]
+
+  /** toggle a mode; at least one must stay selected */
+  function toggleTransport(mode: TransportMode) {
+    const current = trip.transport
+    if (current.includes(mode)) {
+      if (current.length === 1) return // never empty
+      patch({ transport: current.filter((m) => m !== mode) })
+    } else {
+      patch({ transport: [...current, mode] })
+    }
+  }
 
   const complete = Boolean(trip.destination && trip.startDate && trip.endDate)
 
@@ -180,20 +210,39 @@ export default function SetupView({ trip }: { trip: Trip }) {
             {t('searchBtn')}
           </button>
           {accomSearching && <p className="small muted">…</p>}
-          {accomResults.length > 0 && (
+          {confirmFarAccom ? (
+            <p className="small warning">
+              {t('farResultQuestion', {
+                place: confirmFarAccom.name,
+                km: resultDistanceKm(confirmFarAccom, trip).toFixed(0),
+                dest: trip.destination || t('destination'),
+              })}{' '}
+              <button className="btn btn-small" onClick={() => applyAccom(confirmFarAccom)}>
+                {t('farResultAddAnyway')}
+              </button>{' '}
+              <button className="btn btn-small" onClick={() => setConfirmFarAccom(null)}>
+                {t('cancel')}
+              </button>
+            </p>
+          ) : accomResults.length > 0 ? (
             <ul className="result-list">
-              {accomResults.map((r) => (
-                <li key={`${r.lat},${r.lng},${r.name}`}>
-                  <button onClick={() => pickAccom(r)}>
-                    <span>{r.name}</span>
-                    <span className="small muted">
-                      {r.lat.toFixed(3)}, {r.lng.toFixed(3)}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {accomResults.map((r) => {
+                const km = resultDistanceKm(r, trip)
+                const far = km > FAR_RESULT_KM
+                return (
+                  <li key={`${r.lat},${r.lng},${r.name}`}>
+                    <button onClick={() => pickAccom(r)}>
+                      <span>{r.name}</span>
+                      <span className="small muted">
+                        {r.lat.toFixed(3)}, {r.lng.toFixed(3)} · {km < 1 ? '<1' : km.toFixed(0)} km
+                      </span>
+                      {far && <span className="small warning">{t('farResultHint')}</span>}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
-          )}
+          ) : null}
           {trip.accommodation && (
             <button
               type="button"
@@ -256,28 +305,24 @@ export default function SetupView({ trip }: { trip: Trip }) {
         <div className="field-row">
           <div className="field">
             <label htmlFor="lunchMin">{t('breaksTitle')} · {t('lunchBreak')}</label>
-            <input
+            <NumberField
               id="lunchMin"
-              type="number"
               min={0}
               step={15}
+              emptyValue={0}
               value={trip.lunchMin ?? 45}
-              onChange={(e) =>
-                patch({ lunchMin: Math.max(0, Number(e.target.value) || 0) })
-              }
+              onCommit={(v) => patch({ lunchMin: v ?? 0 })}
             />
           </div>
           <div className="field">
             <label htmlFor="coffeeMin">{t('coffeeBreak')}</label>
-            <input
+            <NumberField
               id="coffeeMin"
-              type="number"
               min={0}
               step={15}
+              emptyValue={0}
               value={trip.coffeeBreakMin ?? 0}
-              onChange={(e) =>
-                patch({ coffeeBreakMin: Math.max(0, Number(e.target.value) || 0) })
-              }
+              onCommit={(v) => patch({ coffeeBreakMin: v ?? 0 })}
             />
           </div>
         </div>
@@ -285,36 +330,33 @@ export default function SetupView({ trip }: { trip: Trip }) {
 
         <div className="field">
           <label htmlFor="budget">{t('budgetTitle')}</label>
-          <input
+          <NumberField
             id="budget"
-            type="number"
             min={0}
             step={10}
-            value={trip.budgetEur ?? ''}
             placeholder="—"
-            onChange={(e) => {
-              const v = e.target.value
-              patch({ budgetEur: v === '' ? undefined : Math.max(0, Number(v) || 0) })
-            }}
+            value={trip.budgetEur}
+            onCommit={(v) => patch({ budgetEur: v })}
           />
           <p className="small muted">{t('budgetHint')}</p>
         </div>
 
         <div className="field">
           <label>{t('transport')}</label>
-          <div className="segmented" role="radiogroup" aria-label={t('transport')}>
+          <div className="segmented" role="group" aria-label={t('transport')}>
             {transports.map((tr) => (
               <button
                 key={tr.id}
-                role="radio"
-                aria-checked={trip.transport === tr.id}
-                className={trip.transport === tr.id ? 'active' : ''}
-                onClick={() => patch({ transport: tr.id })}
+                role="checkbox"
+                aria-checked={trip.transport.includes(tr.id)}
+                className={trip.transport.includes(tr.id) ? 'active' : ''}
+                onClick={() => toggleTransport(tr.id)}
               >
                 {t(tr.key)}
               </button>
             ))}
           </div>
+          <p className="small muted">{t('transportMultiHint')}</p>
         </div>
 
         <div className="field">
@@ -346,6 +388,38 @@ export default function SetupView({ trip }: { trip: Trip }) {
             </button>
           </div>
           <p className="small muted">{t('paceHint')}</p>
+        </div>
+
+        <div className="field">
+          <label>{t('restrictionsTitle')}</label>
+          <div className="segmented" role="group" aria-label={t('restrictionsTitle')}>
+            {(
+              [
+                ['wheelchair', 'restrictWheelchair'],
+                ['slowPace', 'restrictSlow'],
+                ['quiet', 'restrictQuiet'],
+              ] as Array<['wheelchair' | 'slowPace' | 'quiet', 'restrictWheelchair' | 'restrictSlow' | 'restrictQuiet']>
+            ).map(([key, labelKey]) => (
+              <button
+                key={key}
+                role="checkbox"
+                aria-checked={Boolean(trip.restrictions?.[key])}
+                className={trip.restrictions?.[key] ? 'active' : ''}
+                onClick={() =>
+                  patch({
+                    restrictions: {
+                      wheelchair: key === 'wheelchair' ? !trip.restrictions?.wheelchair : Boolean(trip.restrictions?.wheelchair),
+                      slowPace: key === 'slowPace' ? !trip.restrictions?.slowPace : Boolean(trip.restrictions?.slowPace),
+                      quiet: key === 'quiet' ? !trip.restrictions?.quiet : Boolean(trip.restrictions?.quiet),
+                    },
+                  })
+                }
+              >
+                {t(labelKey)}
+              </button>
+            ))}
+          </div>
+          <p className="small muted">{t('restrictionsHint')}</p>
         </div>
 
         <div className="setup-actions">

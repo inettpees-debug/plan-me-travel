@@ -51,7 +51,12 @@ export default function WeatherBadge({ w }: { w: WeatherDay }) {
         : w.kind === 'cloudy'
           ? t('weatherCloudy')
           : t('weatherUnknown')
-  const title = [wmoText(w.code, lang), `${w.tempMax}° / ${w.tempMin}°`].filter(Boolean).join(' · ')
+  const title = [
+    wmoText(w.code, lang),
+    w.tempMax != null && w.tempMin != null ? `${w.tempMax}° / ${w.tempMin}°` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <span className={`weather-badge kind-${w.kind}`} title={title}>
       <Glyph kind={w.kind} />

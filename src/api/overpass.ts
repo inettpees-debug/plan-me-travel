@@ -20,6 +20,8 @@ export interface ExplorerPlace {
   distanceM: number
   /** entry price in EUR when OSM carries a fee/charge tag */
   costEur?: number
+  /** OSM wheelchair tag, when present (yes/limited/no) */
+  wheelchair?: 'yes' | 'limited' | 'no'
 }
 
 const MIRRORS = [
@@ -101,6 +103,9 @@ export function parseOverpass(
       classicTag,
       distanceM: haversineM(center, { lat, lng }),
       costEur,
+      ...(tags.wheelchair === 'yes' || tags.wheelchair === 'limited' || tags.wheelchair === 'no'
+        ? { wheelchair: tags.wheelchair as 'yes' | 'limited' | 'no' }
+        : {}),
     })
   }
   return out

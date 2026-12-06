@@ -80,28 +80,14 @@ async function fetchJson<T>(url: string, timeoutMs = 9000): Promise<T | null> {
 }
 
 /**
- * Build a symmetric travel-time matrix between all POIs for the given mode.
- * Returns estimated=true when OSRM was not reachable and values are estimates.
+ * Build a symmetric travel-time matrix between all POIs for the selected
+ * modes. Any of the modes may be used per leg: minutes(i,j) is the fastest
+ * of them and legMode(i,j) says which one won. Returns estimated=true when
+ * at least one used value is a straight-line estimate (transit always is).
  */
-export async function buildMatrix(pois: Poi[], mode: LegMode): Promise<TravelMatrix> {
+export async function buildMatrix(pois: Poi[], modes: LegMode[]): Promise<TravelMatrix> {
   const n = pois.length
-  const profile = profileOf(mode)
-  const key = `${mode}:${n}:${coordsString(pois).slice(0, 400)}`
-  let table = tableCache.get(key)
-
-  if (table === undefined && profile && n >= 2) {
-    interface OSRMTable {
-      distances?: number[][] | null
-      durations?: number[][] | null
-    }
-    const json = await fetchJson<OSRMTable>(`${OSRM[profile]}/${coordsString(pois)}`)
-    table =
-      json?.durations && json?.distances
-        ? { durations: json.durations, distances: json.distances }
-        : null
-    tableCache.set(key, table)
-  }
-
+  const selected = modes.length > 0 ? [...new Set(modes)] : ['foot' as LegMode]
   const estKm: number[][] = Array.from({ length: n }, () => Array(n).fill(0))
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
@@ -111,22 +97,74 @@ export async function buildMatrix(pois: Poi[], mode: LegMode): Promise<TravelMat
     }
   }
 
-  const estimated = !table
-  const minutes = (i: number, j: number): number => {
+  // one table per OSRM-backed mode (transit has none — estimated per leg)
+  const tables = new Map<keyof typeof OSRM, { durations: number[][]; distances: number[][] } | null>()
+  let anyMissing = selected.includes('transit')
+  for (const mode of selected) {
+    const profile = profileOf(mode)
+    if (!profile || n < 2) {
+      if (profile) anyMissing = true
+      continue
+    }
+    const key = `${mode}:${n}:${coordsString(pois).slice(0, 400)}`
+    let table = tableCache.get(key)
+    if (table === undefined) {
+      interface OSRMTable {
+        distances?: number[][] | null
+        durations?: number[][] | null
+      }
+      const json = await fetchJson<OSRMTable>(`${OSRM[profile]}/${coordsString(pois)}`)
+      table =
+        json?.durations && json?.distances
+          ? { durations: json.durations, distances: json.distances }
+          : null
+      tableCache.set(key, table)
+    }
+    tables.set(profile, table)
+    if (!table) anyMissing = true
+  }
+
+  const minutesFor = (mode: LegMode, i: number, j: number): number => {
     if (i === j) return 0
-    if (mode === 'transit') return estimateMinutes(estKm[i][j], mode)
-    const sec = table?.durations?.[i]?.[j]
+    const profile = profileOf(mode)
+    const table = profile ? tables.get(profile) : undefined
+    if (mode === 'transit' || !table) return estimateMinutes(estKm[i][j], mode)
+    const sec = table.durations[i]?.[j]
     if (sec != null && sec > 0) return Math.max(3, Math.round(sec / 60))
     return estimateMinutes(estKm[i][j], mode)
   }
-  const distanceKm = (i: number, j: number): number => {
+  const distanceFor = (mode: LegMode, i: number, j: number): number => {
     if (i === j) return 0
-    const m = table?.distances?.[i]?.[j]
+    const profile = profileOf(mode)
+    const table = profile ? tables.get(profile) : undefined
+    const m = table?.distances[i]?.[j]
     if (m != null && m > 0) return Math.round((m / 1000) * 10) / 10
     return Math.round(estKm[i][j] * 10) / 10
   }
 
-  return { mode, n, minutes, distanceKm, estimated }
+  const minutes = (i: number, j: number): number => {
+    let best = Infinity
+    for (const mode of selected) {
+      const m = minutesFor(mode, i, j)
+      if (m < best) best = m
+    }
+    return best
+  }
+  const legMode = (i: number, j: number): LegMode => {
+    let bestMode = selected[0]
+    let best = Infinity
+    for (const mode of selected) {
+      const m = minutesFor(mode, i, j)
+      if (m < best) {
+        best = m
+        bestMode = mode
+      }
+    }
+    return bestMode
+  }
+  const distanceKm = (i: number, j: number): number => distanceFor(legMode(i, j), i, j)
+
+  return { modes: selected, n, minutes, distanceKm, legMode, estimated: anyMissing }
 }
 
 /**

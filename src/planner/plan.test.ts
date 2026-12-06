@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildPlan } from './plan'
 import { estimateMinutes, haversineKm } from '../api/osrm'
-import type { Poi, Trip, TravelMatrix, WeatherDay } from '../types'
+import type { Poi, TransportMode, Trip, TravelMatrix, WeatherDay } from '../types'
 
 function poi(id: string, name: string, lat: number, lng: number, category: Poi['category'], opts?: Partial<Poi>): Poi {
   return {
@@ -27,7 +27,7 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
     endDate: '2026-11-29',
     dayStart: '09:00',
     dayEnd: '20:00',
-    transport: 'foot',
+    transport: ['foot'],
     pace: 'normal',
     pois,
     createdAt: 0,
@@ -36,13 +36,14 @@ function trip(pois: Poi[], over: Partial<Trip> = {}): Trip {
   }
 }
 
-function fakeMatrix(pois: Poi[], mode: TravelMatrix['mode'] = 'foot'): TravelMatrix {
+function fakeMatrix(pois: Poi[], mode: TransportMode = 'foot'): TravelMatrix {
   const km = (i: number, j: number) => haversineKm(pois[i], pois[j])
   return {
-    mode,
+    modes: [mode],
     n: pois.length,
     minutes: (i, j) => estimateMinutes(km(i, j), mode),
     distanceKm: (i, j) => Math.round(km(i, j) * 10) / 10,
+    legMode: () => mode,
     estimated: true,
   }
 }
