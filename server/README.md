@@ -29,6 +29,7 @@ Wert startet der Server mit unsicherem Dev-Default und Warnt im Log).
 | POST | `/auth/refresh` | – | Refresh-Token rotieren → neue Tokens (alte Session stirbt) |
 | POST | `/auth/logout` | – | Refresh-Token ungültig machen (idempotent) |
 | GET | `/auth/me` | Bearer | Aktuelle Session |
+| GET | `/auth/me/preferences` | Bearer | B2: Vorlieben-Profil (Kategorie-Scores + typisches Budget), serverseitig berechnet |
 | GET | `/trips` | Bearer | Alle Trips des Accounts (neueste zuerst) |
 | GET | `/trips/:id` | Bearer | Ein Trip |
 | PUT | `/trips/:id` | Bearer | Trip upserten (Body = Trip-JSON, `id` muss passen; ≤ 512 KB) |
@@ -44,6 +45,11 @@ Wert startet der Server mit unsicherem Dev-Default und Warnt im Log).
   existierte bereits als Format). Composite PK `(user_id, id)` – derselbe importierte
   Trip kann in zwei Accounts unabhängig existieren. `updated_at` pro Zeile für
   Sortierung; der Client vergleicht beim Merge die `updatedAt`-Felder im Payload.
+- **Vorlieben (B2):** reine Funktion `computePreferences` in `src/preferences.ts` –
+  Kategorien-Histogramm über alle Trips, gewichtet nach Priorität (must 3 / nice 2 /
+  optional 1), normalisiert auf 0..1; typisches Budget = Median der gesetzten Budgets
+  (0/unbegrenzt zählt nicht). Berechnung läuft serverseitig, der Client bekommt nur
+  die Scores (Datensparsamkeit); defekte Zeilen werden übersprungen. Tests: `npm run test`.
 - **Bewusst offen (Deployment-TODO):** Rate-Limiting auf `/auth`, E-Mail-Verifizierung
   (kommt mit B3), TLS/Terminierung (Caddy/Cloudflare beim Hosting).
 

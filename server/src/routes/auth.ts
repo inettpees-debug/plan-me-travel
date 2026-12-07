@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { db } from '../db'
 import { hashPassword, verifyPassword, newRefreshToken, sha256, signAccess } from '../auth'
 import { requireAuth, type AuthedRequest } from '../middleware'
+import { computePreferences } from '../preferences'
 
 export const authRouter = Router()
 
@@ -112,4 +113,21 @@ authRouter.get('/me', requireAuth, (req, res) => {
     return
   }
   res.json({ userId, email: user.email })
+})
+
+/** B2: preference profile computed server-side from the account's trips —
+ *  the client receives only the resulting scores, never raw history. */
+authRouter.get('/me/preferences', requireAuth, (req, res) => {
+  const userId = (req as AuthedRequest).userId
+  const rows = db
+    .prepare('SELECT data FROM trips WHERE user_id = ?')
+    .all(userId) as { data: string }[]
+  const trips = rows.flatMap((r) => {
+    try {
+      return [JSON.parse(r.data)]
+    } catch {
+      return [] // one broken row must never break the profile
+    }
+  })
+  res.json(computePreferences(trips))
 })
