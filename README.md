@@ -72,6 +72,8 @@ npm run preview    # Build lokal ansehen
 npm run test       # Unit-Tests (Vitest)
 ```
 
+Backend-Skelett (B0-Phase): siehe `server/README.md`.
+
 Zum Ausprobieren ohne eigene Suche: „Berlin-Demo laden“ in der Seitenleiste
 (3 Tage, 10 Ziele, gemischte Kategorien – und echte VBB-Fahrplanverbindungen).
 
