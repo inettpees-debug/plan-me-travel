@@ -22,6 +22,10 @@ export const en: Dict = {
   authEmailTaken: 'This email is already registered.',
   authInvalidCredentials: 'Email or password is incorrect.',
   authWeakPassword: 'The password needs at least 8 characters.',
+  // Preferences (B2)
+  sortForYou: 'For you',
+  prefsBadge: 'Fits you',
+  budgetTypicalHint: 'Typical budget across your trips so far: {amount} €.',
   setup: 'Setup',
   places: 'Places',
   plan: 'Itinerary',

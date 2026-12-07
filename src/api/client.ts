@@ -1,7 +1,7 @@
 // B1 server API client. The access token lives only in this module (never in
 // localStorage); the refresh token lives in localStorage and rotates on use.
 // A 401 triggers one silent refresh + one retry before the error surfaces.
-import type { Trip } from '../types'
+import type { Preferences, Trip } from '../types'
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8787'
 const REFRESH_KEY = 'plan-me-travel-refresh-v1'
@@ -99,6 +99,9 @@ export const apiLogout = (refreshToken: string): Promise<void> =>
 
 export const apiMe = (): Promise<{ userId: string; email: string }> =>
   api('/auth/me') as Promise<{ userId: string; email: string }>
+
+export const apiGetPreferences = (): Promise<Preferences> =>
+  api('/auth/me/preferences') as Promise<Preferences>
 
 export const apiGetTrips = (): Promise<Trip[]> => api('/trips') as Promise<Trip[]>
 

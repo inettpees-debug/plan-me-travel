@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { InspoIdea, Lang, PlanResult, Trip, View, WeatherDay } from './types'
+import type { InspoIdea, Lang, PlanResult, Preferences, Trip, View, WeatherDay } from './types'
 
 interface AppState {
   lang: Lang
@@ -17,6 +17,8 @@ interface AppState {
   ideas: InspoIdea[]
   /** B1 server account – null when logged out (localStorage keeps working) */
   auth: { userId: string | null; email: string | null }
+  /** B2 preference profile from the server – derived data, deliberately NOT persisted */
+  prefs: Preferences | null
 
   setLang: (lang: Lang) => void
   setView: (view: View) => void
@@ -36,6 +38,7 @@ interface AppState {
   setAuth: (auth: { userId: string; email: string } | null) => void
   /** replaces all trips after a server merge (sync only – never from views) */
   replaceAllTrips: (trips: Trip[]) => void
+  setPrefs: (prefs: Preferences | null) => void
 }
 
 function uid(): string {
@@ -106,6 +109,7 @@ export const useStore = create<AppState>()(
       toast: null,
       ideas: [],
       auth: { userId: null, email: null },
+      prefs: null,
 
       setLang: (lang) => set({ lang }),
       setView: (view) => set({ view }),
@@ -184,6 +188,7 @@ export const useStore = create<AppState>()(
         }),
 
       replaceAllTrips: (trips) => set({ trips }),
+      setPrefs: (prefs) => set({ prefs }),
     }),
     {
       name: 'plan-me-travel-v1',

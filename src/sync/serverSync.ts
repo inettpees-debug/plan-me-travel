@@ -9,6 +9,7 @@ import { useStore } from '../store'
 import type { Trip } from '../types'
 import {
   apiDeleteTrip,
+  apiGetPreferences,
   apiGetTrips,
   apiLogin,
   apiLogout,
@@ -38,6 +39,7 @@ async function restoreSession(): Promise<void> {
     const me = await apiMe()
     useStore.getState().setAuth({ userId: me.userId, email: me.email })
     await hydrateFromServer()
+    void refreshPrefs()
   } catch {
     // offline or server down → stay local, token stays for the next boot
   }
@@ -48,6 +50,7 @@ export async function login(email: string, password: string): Promise<void> {
   setTokens(res.accessToken, res.refreshToken)
   useStore.getState().setAuth({ userId: res.userId, email: res.email })
   await hydrateFromServer()
+  void refreshPrefs()
 }
 
 export async function register(email: string, password: string): Promise<void> {
@@ -55,6 +58,7 @@ export async function register(email: string, password: string): Promise<void> {
   setTokens(res.accessToken, res.refreshToken)
   useStore.getState().setAuth({ userId: res.userId, email: res.email })
   await hydrateFromServer() // fresh account is empty → all local trips get pushed
+  void refreshPrefs()
 }
 
 export async function logout(): Promise<void> {
@@ -66,6 +70,16 @@ export async function logout(): Promise<void> {
   }
   clearTokens()
   useStore.getState().setAuth(null)
+  useStore.getState().setPrefs(null)
+}
+
+/** B2 profile — derived data: failing to fetch it just means no badges. */
+async function refreshPrefs(): Promise<void> {
+  try {
+    useStore.getState().setPrefs(await apiGetPreferences())
+  } catch {
+    // offline → preferences stay absent, explorer shows the neutral list
+  }
 }
 
 /** Server → local: merge by updatedAt (the server only wins when newer),

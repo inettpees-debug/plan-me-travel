@@ -11,7 +11,7 @@ import { addPoiToTrip } from '../actions'
 import { categoryLabelKey } from '../planner/categories'
 import PlaceInfo from './PlaceInfo'
 import type { Category, Trip } from '../types'
-type SortKey = 'distance' | 'fame'
+type SortKey = 'distance' | 'fame' | 'foryou'
 type FilterKey = 'all' | 'classic' | 'hidden'
 
 const RADII = [1000, 2000, 5000, 10000]
@@ -21,6 +21,7 @@ const HIDDEN_FAME = 5
 export default function ExplorerView({ trip }: { trip: Trip }) {
   const { t } = useT()
   const setToast = useStore((s) => s.setToast)
+  const prefs = useStore((s) => s.prefs)
 
   const [category, setCategory] = useState<'all' | (typeof EXPLORABLE_CATEGORIES)[number]>('all')
   const [radius, setRadius] = useState(2000)
@@ -70,6 +71,17 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
   const isHidden = (p: ExplorerPlace): boolean =>
     !p.classicTag && (fameOf(p) ?? 0) <= HIDDEN_FAME
 
+  /** B2: the user's top-3 categories earn a "Passt zu dir" pill */
+  const topCats = useMemo(() => {
+    if (!prefs) return new Set<Category>()
+    return new Set(
+      Object.entries(prefs.categories)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([c]) => c as Category),
+    )
+  }, [prefs])
+
   const shown = useMemo(() => {
     if (!places) return []
     let list = [...places]
@@ -77,12 +89,20 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
     if (filter === 'hidden') list = list.filter(isHidden)
     if (sort === 'fame') {
       list.sort((a, b) => (fameOf(b) ?? 0) - (fameOf(a) ?? 0) || a.distanceM - b.distanceM)
+    } else if (sort === 'foryou' && prefs) {
+      const score = (p: ExplorerPlace) => prefs.categories[p.category] ?? 0
+      list.sort(
+        (a, b) =>
+          score(b) - score(a) ||
+          (fameOf(b) ?? 0) - (fameOf(a) ?? 0) ||
+          a.distanceM - b.distanceM,
+      )
     } else {
       list.sort((a, b) => a.distanceM - b.distanceM)
     }
     return list.slice(0, 60)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [places, fame, filter, sort])
+  }, [places, fame, filter, sort, prefs])
 
   // memoized Set of already-added coordinates: selectors must return stable
   // references or useSyncExternalStore loops — build it with useMemo instead
@@ -176,7 +196,7 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
           </div>
 
           <div className="segmented" role="radiogroup" aria-label={t('sortFame')}>
-            {(['distance', 'fame'] as SortKey[]).map((s) => (
+            {(prefs ? (['distance', 'fame', 'foryou'] as SortKey[]) : (['distance', 'fame'] as SortKey[])).map((s) => (
               <button
                 key={s}
                 role="radio"
@@ -184,7 +204,7 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
                 className={sort === s ? 'active' : ''}
                 onClick={() => setSort(s)}
               >
-                {s === 'distance' ? t('sortDistance') : t('sortFame')}
+                {s === 'distance' ? t('sortDistance') : s === 'fame' ? t('sortFame') : t('sortForYou')}
               </button>
             ))}
           </div>
@@ -206,7 +226,12 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
               return (
                 <li key={p.key} className="explorer-item">
                   <div className="explorer-item-main">
-                    <span className="explorer-name">{p.name}</span>
+                    <span className="explorer-name">
+                      {p.name}
+                      {topCats.has(p.category) && (
+                        <span className="prefs-pill">{t('prefsBadge')}</span>
+                      )}
+                    </span>
                     <span className="small muted">
                       {t(categoryLabelKey(p.category))} · {(p.distanceM / 1000).toFixed(1)} km
                     </span>

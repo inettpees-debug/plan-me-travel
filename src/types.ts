@@ -221,3 +221,12 @@ export interface InspoIdea {
   imageUrl?: string
   addedAt: number
 }
+
+/** B2 server-side preference profile — the client receives only these
+ *  scores, never the underlying trip history (Datensparsamkeit). */
+export interface Preferences {
+  /** normalized weight per category (0..1, sums to ~1); empty without history */
+  categories: Partial<Record<Category, number>>
+  /** median of past trip budgets in EUR; null when none were set */
+  typicalBudgetEur: number | null
+}

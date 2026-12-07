@@ -16,6 +16,7 @@ export default function SetupView({ trip }: { trip: Trip }) {
   const setView = useStore((s) => s.setView)
   const resetPlan = useStore((s) => s.resetPlan)
   const setToast = useStore((s) => s.setToast)
+  const prefs = useStore((s) => s.prefs)
 
   const [destQuery, setDestQuery] = useState('')
   const [destResults, setDestResults] = useState<NominatimResult[]>([])
@@ -339,6 +340,9 @@ export default function SetupView({ trip }: { trip: Trip }) {
             onCommit={(v) => patch({ budgetEur: v })}
           />
           <p className="small muted">{t('budgetHint')}</p>
+          {prefs?.typicalBudgetEur != null && trip.budgetEur == null && (
+            <p className="small muted">{t('budgetTypicalHint', { amount: prefs.typicalBudgetEur })}</p>
+          )}
         </div>
 
         <div className="field">

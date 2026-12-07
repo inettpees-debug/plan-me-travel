@@ -817,7 +817,8 @@ select {
 .busy-pill,
 .night-pill,
 .fixed-pill,
-.pinned-pill {
+.pinned-pill,
+.prefs-pill {
   font-size: 11px;
   padding: 1px 8px;
   border-radius: 999px;
@@ -843,6 +844,14 @@ select {
 .pinned-pill {
   background: #eef4fd;
   color: #17457f;
+}
+
+/* B2 "fits you" pill in the explorer list – same data-blue family */
+.prefs-pill {
+  background: #eef4fd;
+  color: #17457f;
+  margin-left: 8px;
+  vertical-align: 1px;
 }
 
 /* ---------- plan overview: collapsible days, stop actions ---------- */

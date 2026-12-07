@@ -22,6 +22,10 @@ export const de = {
   authEmailTaken: 'Diese E-Mail ist bereits registriert.',
   authInvalidCredentials: 'E-Mail oder Passwort stimmt nicht.',
   authWeakPassword: 'Das Passwort braucht mindestens 8 Zeichen.',
+  // Preferences (B2)
+  sortForYou: 'Für dich',
+  prefsBadge: 'Passt zu dir',
+  budgetTypicalHint: 'Typisches Budget deiner bisherigen Reisen: {amount} €.',
   // Views
   setup: 'Einrichtung',
   places: 'Ziele',
