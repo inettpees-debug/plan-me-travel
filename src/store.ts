@@ -15,6 +15,8 @@ interface AppState {
   toast: string | null
   /** global inspiration board, independent of trips */
   ideas: InspoIdea[]
+  /** B1 server account – null when logged out (localStorage keeps working) */
+  auth: { userId: string | null; email: string | null }
 
   setLang: (lang: Lang) => void
   setView: (view: View) => void
@@ -31,6 +33,9 @@ interface AppState {
   addIdea: (idea: Omit<InspoIdea, 'id' | 'addedAt'>) => string
   removeIdea: (id: string) => void
   updateIdea: (id: string, patch: Partial<InspoIdea>) => void
+  setAuth: (auth: { userId: string; email: string } | null) => void
+  /** replaces all trips after a server merge (sync only – never from views) */
+  replaceAllTrips: (trips: Trip[]) => void
 }
 
 function uid(): string {
@@ -100,6 +105,7 @@ export const useStore = create<AppState>()(
       weatherTripKey: '',
       toast: null,
       ideas: [],
+      auth: { userId: null, email: null },
 
       setLang: (lang) => set({ lang }),
       setView: (view) => set({ view }),
@@ -171,6 +177,13 @@ export const useStore = create<AppState>()(
         set((s) => ({
           ideas: s.ideas.map((i) => (i.id === id ? { ...i, ...patch } : i)),
         })),
+
+      setAuth: (auth) =>
+        set({
+          auth: auth ? { userId: auth.userId, email: auth.email } : { userId: null, email: null },
+        }),
+
+      replaceAllTrips: (trips) => set({ trips }),
     }),
     {
       name: 'plan-me-travel-v1',
@@ -182,6 +195,7 @@ export const useStore = create<AppState>()(
         activeTripId: s.activeTripId,
         view: s.view,
         ideas: s.ideas,
+        auth: s.auth,
       }),
     },
   ),

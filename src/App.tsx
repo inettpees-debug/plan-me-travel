@@ -8,6 +8,7 @@ import PlacesView from './components/PlacesView'
 import PlanView from './components/PlanView'
 import ExplorerView from './components/ExplorerView'
 import InspoView from './components/InspoView'
+import AuthPanel from './components/AuthPanel'
 
 export default function App() {
   const { t } = useT()
@@ -119,6 +120,8 @@ export default function App() {
             </div>
           ))}
         </nav>
+
+        <AuthPanel />
 
         <div className="sidebar-foot">
           <button className="link" onClick={handleDemo}>
