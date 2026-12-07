@@ -24,6 +24,9 @@ Technische Bezeichner (Repo-Name, Paketname, localStorage-Key) bleiben bewusst
   `store.ts` erweitern (+ Testfälle für Altformat). Neue optionale Felder über `??`-Defaults.
 - **zustand-Selektoren:** nie neue Objekte/Sets pro Aufruf zurückgeben (useSyncExternalStore-Schleife).
 - **i18n:** neue Keys in `de.ts` UND `en.ts` – `Dict`-Typ macht fehlende EN-Keys zum Compile-Fehler.
-- **Verifikation standardmäßig:** `npx tsc --noEmit` + `npm run test`. Produktions-Build und
-  Design-Gate (taste-skill lint/inspect) nur bei UI-Änderungen; Browser-E2E nur auf ausdrücklichen
-  Wunsch (teuer).
+- **Verifikation minimal (Nutzerwunsch, 7.12.2026):** standardmäßig **nichts** automatisch. Nur der
+  Check starten, den die Änderung real brechen kann – und nur die betroffenen Dateien: Planner-/
+  Store-Logik → nur die betroffene(n) Testdatei(en) (`npx vitest run <Datei>`); Typ-/i18n-Änderungen
+  → `npx tsc --noEmit` genügt (Key-Parität ist Compile-Fehler); Docs/Strings → gar nichts.
+  Build, Design-Gate (taste-skill lint/inspect), Screenshots und E2E nur auf ausdrücklichen Wunsch.
+  Grüne Checks nach Folgebearbeitungen nicht erneut laufen lassen.
