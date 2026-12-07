@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { useT } from '../i18n'
 import { generatePlan } from '../planner/orchestrate'
-import { categoryLabelKey } from '../planner/categories'
+import { categoryLabelKey, categoryTint } from '../planner/categories'
 import { busyWindowLabel } from '../planner/crowds'
 import { dayPassAdvice } from '../planner/advice'
 import { fetchTransitConnection, type TransitConnection } from '../api/transit'
@@ -13,7 +13,7 @@ import MapView from './MapView'
 import WeatherBadge from './WeatherBadge'
 import ConflictDialog from './ConflictDialog'
 import NumberField from './NumberField'
-import { buildPlanText, mailtoUrl, weatherLine } from '../export/share'
+import { buildPlanText, mailtoUrl } from '../export/share'
 import type { PlannedDay, Trip } from '../types'
 
 export default function PlanView({ trip }: { trip: Trip }) {
@@ -225,7 +225,6 @@ function DayTimeline({
     () => [...day.stops].sort((a, b) => a.start.localeCompare(b.start)),
     [day.stops],
   )
-  const wLine = weatherLine(day.weather, t, lang)
 
   // Real timetable connections for this day's legs (VBB via transport.rest;
   // sequential + cached to be gentle with the community server). Legs keep
@@ -260,7 +259,6 @@ function DayTimeline({
           {t('day')} {dayIndex + 1} · {day.date}
         </h2>
         <WeatherBadge w={day.weather} />
-        <span className="small muted">{wLine}</span>
         {day.weather.sunset && (
           <span className="small muted">
             {t('sunset')} {day.weather.sunset}
@@ -325,7 +323,9 @@ function DayTimeline({
                     </span>
                     <span className="stop-name">
                       {poi.name}
-                      <span className="small muted"> {t(categoryLabelKey(poi.category))}</span>
+                      <span className={`cat-chip ${categoryTint(poi.category)}`}>
+                        {t(categoryLabelKey(poi.category))}
+                      </span>
                     </span>
                     {stop.busy && busyWindow && (
                       <span

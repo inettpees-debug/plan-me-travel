@@ -8,7 +8,7 @@ import {
 } from '../api/overpass'
 import { fetchFame } from '../api/wikidata'
 import { addPoiToTrip } from '../actions'
-import { categoryLabelKey } from '../planner/categories'
+import { categoryLabelKey, categoryTint } from '../planner/categories'
 import PlaceInfo from './PlaceInfo'
 import type { Category, Trip } from '../types'
 type SortKey = 'distance' | 'fame' | 'foryou'
@@ -233,7 +233,10 @@ export default function ExplorerView({ trip }: { trip: Trip }) {
                       )}
                     </span>
                     <span className="small muted">
-                      {t(categoryLabelKey(p.category))} · {(p.distanceM / 1000).toFixed(1)} km
+                      <span className={`cat-chip ${categoryTint(p.category)}`}>
+                        {t(categoryLabelKey(p.category))}
+                      </span>{' '}
+                      {(p.distanceM / 1000).toFixed(1)} km
                     </span>
                     <span className="small muted">
                       {f != null && f > 0

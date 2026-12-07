@@ -34,16 +34,6 @@ export default function App() {
     createTrip({})
   }
 
-  function handleDemo() {
-    const demo = demoTrip()
-    if (useStore.getState().trips.some((tr) => tr.id === demo.id)) {
-      setActiveTrip(demo.id)
-    } else {
-      upsertTrip(demo)
-      setActiveTrip(demo.id)
-    }
-  }
-
   async function handleImport(file: File) {
     try {
       const parsed = JSON.parse(await file.text()) as Trip
@@ -84,7 +74,6 @@ export default function App() {
           </svg>
           <span>Voyiant</span>
         </div>
-        <p className="tagline">{t('appTagline')}</p>
 
         <button className="btn btn-primary btn-block" onClick={handleNewTrip}>
           {t('newTrip')}
@@ -124,9 +113,6 @@ export default function App() {
         <AuthPanel />
 
         <div className="sidebar-foot">
-          <button className="link" onClick={handleDemo}>
-            {t('loadDemo')}
-          </button>
           <button className="link" onClick={() => fileRef.current?.click()}>
             {t('importJson')}
           </button>
@@ -218,6 +204,20 @@ function Welcome() {
         <button className="btn" onClick={demo}>
           {t('loadDemo')}
         </button>
+      </div>
+      <div className="welcome-steps">
+        <div className="welcome-step">
+          <h2>{t('how1t')}</h2>
+          <p>{t('how1d')}</p>
+        </div>
+        <div className="welcome-step">
+          <h2>{t('how2t')}</h2>
+          <p>{t('how2d')}</p>
+        </div>
+        <div className="welcome-step">
+          <h2>{t('how3t')}</h2>
+          <p>{t('how3d')}</p>
+        </div>
       </div>
     </section>
   )

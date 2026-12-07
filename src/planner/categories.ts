@@ -42,3 +42,28 @@ export function categoryLabelKey(category: Category): TKey {
   }
   return map[category]
 }
+
+/**
+ * Pastel tint family for the category chip (tasteskill pastel-consumer):
+ * culture (museum/sightseeing/event) blue, nature (park/viewpoint) green,
+ * taste (food/shopping) amber, evening (nightlife) teal, other neutral.
+ * Four hue families + neutral — colour stays on data, never a rainbow.
+ */
+export function categoryTint(category: Category): string {
+  switch (category) {
+    case 'museum':
+    case 'sightseeing':
+    case 'event':
+      return 'culture'
+    case 'park':
+    case 'viewpoint':
+      return 'nature'
+    case 'food':
+    case 'shopping':
+      return 'taste'
+    case 'nightlife':
+      return 'evening'
+    default:
+      return 'neutral'
+  }
+}

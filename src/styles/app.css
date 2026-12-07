@@ -1,26 +1,36 @@
-/* TripTailor — achromatic-ledger app style (light)
-   Chrome in ink, one data hue #1d5fbf on routes/numbers/selected day.
-   Geist (text) + Geist Mono (times, figures). No shadows at rest. */
+/* Voyiant — pastel-consumer app style (light, tasteskill seed 800738291)
+   Warm consumer shell: Manrope, soft radii, pale category tints with the dark
+   of their own hue as ink. Colour lives on data (categories, weather, routes),
+   never on chrome. Newsreader appears once, for the welcome greeting.
+   No shadows at rest. */
 
 :root {
-  --ground: #f4f3f1; /* stone, one step off white — the paper-map world */
+  --ground: #f3f5f7;
   --surface: #ffffff;
-  --raised: #eceae7;
-  --border: #e4e2df;
-  --rule: #f0efed;
-  --control: #d4d2cf;
-  --text: #0a0a0a;
-  --muted: #6b6b6b;
-  --accent: #141414;
-  --data: #1d5fbf;
-  --positive: #2e7d32;
-  --negative: #c4242a;
+  --raised: #f2f8fd;
+  --active: #e8edf4;
+  --border: #e6e6e6;
+  --rule: #f4f4f4;
+  --control: #d6d9dd;
+  --text: #1b1d1f;
+  --muted: #5c6064;
+  --accent: #1d5fd6;
+  --accent-soft: #dcf1ff;
+  --accent-ink: #0a3a80;
+  --data: #1d5fd6; /* routes, selected markers — the app's one data hue */
+  --positive: #2f7a45;
+  --negative: #c41c29;
   --warning: #92400e;
-  --radius-card: 8px;
-  --radius-control: 6px;
-  --gap: 12px;
+  --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+  --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
+  --pill-warning-bg: #fffbeb;  --pill-warning-ink: #92400e;
+  --pill-neutral-bg: #eef1f4;  --pill-neutral-ink: #3a3d40;
+  --pill-accent-bg: #dcf1ff;   --pill-accent-ink: #0a3a80;
+  --radius-card: 20px;
+  --radius-control: 10px;
+  --gap: 16px;
   --pad: 24px;
-  --control-height: 36px;
+  --control-height: 40px;
   --sidebar-width: 256px;
 }
 
@@ -36,9 +46,9 @@ body,
 }
 
 body {
-  font-family: 'Geist', Inter, system-ui, sans-serif;
+  font-family: 'Manrope', Inter, system-ui, sans-serif;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text);
   background: var(--ground);
   -webkit-font-smoothing: antialiased;
@@ -50,15 +60,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* tabular figures in the text face — the app's figures are set in Manrope */
 .mono {
-  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-family: inherit;
+  letter-spacing: 0.01em;
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 h1 {
@@ -141,13 +153,13 @@ a {
   align-items: center;
   gap: 10px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .brand svg {
   width: 28px;
   height: 28px;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .tagline {
@@ -238,19 +250,24 @@ a {
 
 .lang-switch {
   display: flex;
-  border: 1px solid var(--control);
+  border: none;
   border-radius: var(--radius-control);
   overflow: hidden;
   margin-left: auto;
+  background: var(--pill-neutral-bg);
+  padding: 2px;
+  gap: 2px;
 }
 
 .lang-switch button {
   padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--muted);
 }
 
 .lang-switch button.active {
-  background: var(--accent);
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
 }
 
 /* ---------- canvas ---------- */
@@ -278,42 +295,110 @@ a {
 
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-control);
   padding: 3px;
-  background: var(--surface);
+  background: var(--pill-neutral-bg);
 }
 
 .tab {
   padding: 6px 14px;
-  border-radius: 4px;
+  border-radius: 8px;
+  color: var(--muted);
 }
 
 .tab.active {
-  background: var(--accent);
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
 }
 
 /* ---------- welcome ---------- */
 
 .welcome {
   margin: auto;
-  max-width: 460px;
+  max-width: 680px;
   padding: var(--pad);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  align-items: center;
+  text-align: center;
 }
 
+/* the one serif moment: the greeting (Newsreader, brand headline candidate) */
 .welcome h1 {
-  font-size: 32px;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+/* the brand claim is the sub-statement, not small print */
+.welcome > p {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 34ch;
 }
 
 .welcome-actions {
   display: flex;
+  justify-content: center;
   gap: var(--gap);
+}
+
+/* getting-started strip: one divided container, not three cards */
+.welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  margin-top: 8px;
+}
+
+.welcome-step {
+  padding: 16px 18px;
+}
+
+.welcome-step + .welcome-step {
+  border-left: 1px solid var(--rule);
+}
+
+.welcome-step h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.welcome-step p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.welcome-steps {
+  width: 100%;
+}
+
+/* ---------- auth panel (sidebar): full-width controls, one edge ---------- */
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.auth-panel input,
+.auth-panel .btn {
+  width: 100%;
+}
+
+.auth-panel .link {
+  font-size: 12px;
 }
 
 /* ---------- buttons & controls ---------- */
@@ -347,7 +432,8 @@ a {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #000;
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
 }
 
 .btn-block {
@@ -362,14 +448,19 @@ a {
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
-  border: 1px solid var(--control);
+  border: none;
   border-radius: var(--radius-control);
   overflow: hidden;
+  background: var(--pill-neutral-bg);
+  padding: 3px;
+  gap: 2px;
 }
 
 .segmented button {
   padding: 6px 14px;
-  border-right: 1px solid var(--border);
+  border-right: none;
+  border-radius: 8px;
+  color: var(--muted);
 }
 
 .segmented button:last-child {
@@ -377,8 +468,9 @@ a {
 }
 
 .segmented button.active {
-  background: var(--accent);
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .segmented.mini button {
@@ -443,16 +535,56 @@ select {
   background: #f2f2f2;
 }
 
-/* ---------- setup ---------- */
+/* ---------- setup: settings pattern (label column + panel) ---------- */
 
 .setup {
   padding: 0 var(--pad) var(--pad);
   overflow-y: auto;
 }
 
-.setup-card {
-  max-width: 720px;
-  padding: var(--pad);
+.setup-wrap {
+  max-width: 1100px;
+}
+
+.setup-row {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: var(--pad);
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+  align-items: start;
+}
+
+.setup-row:first-of-type {
+  border-top: none;
+  padding-top: 8px;
+}
+
+.setup-label h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.setup-label p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.setup-panel {
+  background: #fafafa;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.setup-panel .field-row {
+  margin-bottom: 12px;
+}
+
+.setup-panel .field:last-child {
+  margin-bottom: 0;
 }
 
 .setup-actions {
@@ -460,6 +592,8 @@ select {
   align-items: center;
   gap: 12px;
   margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
 }
 
 /* ---------- cards ---------- */
@@ -468,7 +602,7 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 16px;
+  padding: 20px;
 }
 
 .notice {
@@ -827,31 +961,71 @@ select {
 }
 
 .busy-pill {
-  background: #ffedea;
-  color: #831c1e;
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
 }
 
 .night-pill {
-  background: #eeeeee;
-  color: #3d3d3d;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
 }
 
 .fixed-pill {
-  background: #eef4fd;
-  color: #17457f;
+  background: var(--pill-accent-bg);
+  color: var(--pill-accent-ink);
 }
 
 .pinned-pill {
-  background: #eef4fd;
-  color: #17457f;
+  background: var(--pill-accent-bg);
+  color: var(--pill-accent-ink);
 }
 
 /* B2 "fits you" pill in the explorer list – same data-blue family */
 .prefs-pill {
-  background: #eef4fd;
-  color: #17457f;
+  background: var(--pill-accent-bg);
+  color: var(--pill-accent-ink);
   margin-left: 8px;
   vertical-align: 1px;
+}
+
+/* ---------- category chips: pale tints, dark ink of the same hue ---------- */
+/* families: culture (museum/sightseeing/event) blue, nature (park/viewpoint)
+   green, taste (food/shopping) amber, evening (nightlife) teal, other neutral */
+
+.cat-chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+  vertical-align: 1px;
+}
+
+.cat-chip.culture {
+  background: #dcf1ff;
+  color: #0a3a80;
+}
+
+.cat-chip.nature {
+  background: #dcfae5;
+  color: #04250e;
+}
+
+.cat-chip.taste {
+  background: #fdeed3;
+  color: #92400e;
+}
+
+.cat-chip.evening {
+  background: #dcf0f1;
+  color: #0f4a54;
+}
+
+.cat-chip.neutral {
+  background: #eef1f4;
+  color: #3a3d40;
 }
 
 /* ---------- plan overview: collapsible days, stop actions ---------- */
@@ -1348,18 +1522,35 @@ select {
   gap: 6px;
 }
 
-/* ---------- weather badge ---------- */
+/* ---------- weather badge: pale chip per kind ---------- */
 
 .weather-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: var(--muted);
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+  white-space: nowrap;
+  flex: none;
 }
 
 .weather-badge.kind-nice {
-  color: var(--text);
+  background: #fdeed3;
+  color: #92400e;
+}
+
+.weather-badge.kind-rainy {
+  background: var(--pill-accent-bg);
+  color: var(--pill-accent-ink);
+}
+
+.weather-badge.kind-unknown {
+  background: transparent;
+  padding: 1px 0;
+  color: var(--muted);
 }
 
 .weather-temp {
@@ -1462,6 +1653,20 @@ select {
 
   .canvas-head {
     padding: 16px;
+  }
+
+  .welcome-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-step + .welcome-step {
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .setup-row {
+    grid-template-columns: 1fr;
+    padding: 20px 0;
   }
 
   .places,

@@ -26,6 +26,20 @@ export const de = {
   sortForYou: 'Für dich',
   prefsBadge: 'Passt zu dir',
   budgetTypicalHint: 'Typisches Budget deiner bisherigen Reisen: {amount} €.',
+  // Welcome / getting started
+  howTitle: 'So funktioniert’s',
+  how1t: 'Reise einrichten',
+  how1d: 'Zielort und Zeitraum angeben – mehr braucht es nicht.',
+  how2t: 'Orte sammeln',
+  how2d: 'Suchen, die Umgebung entdecken oder direkt auf die Karte klicken.',
+  how3t: 'Plan erstellen',
+  how3d: 'Ein Tagesplan um Wetter, echte Fahrpläne und Stoßzeiten – jederzeit anpassbar.',
+  // Setup sections
+  setupSecTrip: 'Reise',
+  setupSecTripHint: 'Wie heißt die Reise und wohin geht sie?',
+  setupSecDatesHint: 'Wann du unterwegs bist und wie lang die Tage geplant werden.',
+  setupSecRhythm: 'Rhythmus & Pausen',
+  setupSecRhythmHint: 'Wie dicht die Tage gepackt sind und wie lange die Pausen dauern.',
   // Views
   setup: 'Einrichtung',
   places: 'Ziele',
