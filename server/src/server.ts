@@ -1,12 +1,18 @@
 import express from 'express'
 import cors from 'cors'
 import { db, initDb } from './db'
+import { authRouter } from './routes/auth'
+import { tripsRouter } from './routes/trips'
 
 const app = express()
 
 // B0 decision still open (roadmap: domain/CORS) – permissive for now.
 // Harmless while the server only exposes /health; tighten with the domain.
 app.use(cors())
+app.use(express.json({ limit: '1mb' }))
+
+app.use('/auth', authRouter)
+app.use('/trips', tripsRouter)
 
 app.get('/health', (_req, res) => {
   db.prepare('SELECT 1').get() // throws → request fails if the DB is broken
