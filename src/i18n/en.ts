@@ -2,7 +2,7 @@
 import type { Dict } from './de'
 
 export const en: Dict = {
-  appTagline: 'Collect the places you want to see. The app builds the plan.',
+  appTagline: 'Somewhere, something awaits.',
   trips: 'Trips',
   newTrip: 'New trip',
   emptyTrips: 'No trips yet.',
@@ -105,7 +105,7 @@ export const en: Dict = {
   accomRemove: 'Remove accommodation',
   homeBase: 'Home base',
   boardingPass: 'Boarding pass (PDF)',
-  boardingPassTitle: 'PLAN ME TRAVEL',
+  boardingPassTitle: 'VOYIANT',
   passenger: 'TRAVELLER',
   boardingPassFrom: 'FROM',
   boardingPassDate: 'DATE',

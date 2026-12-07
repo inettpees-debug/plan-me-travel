@@ -15,7 +15,7 @@ export const QR_MAX_CHARS = 2900
 
 /** Pure: compact one-line-per-day payload for the QR code. */
 export function buildQrPayload(trip: Trip, plan: PlanResult, truncatedNote: string): string {
-  const head = `PLAN ME TRAVEL|${trip.name || trip.destination}|${trip.destination}|${trip.startDate}–${trip.endDate}`
+  const head = `VOYIANT|${trip.name || trip.destination}|${trip.destination}|${trip.startDate}–${trip.endDate}`
   const days = plan.days.map((day) => {
     const stops = [...day.stops]
       .sort((a, b) => a.start.localeCompare(b.start))

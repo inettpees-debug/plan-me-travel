@@ -38,7 +38,7 @@ export function buildIcs(trip: Trip, plan: PlanResult, t: TFunc): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Plan me Travel//Trip Planner//DE',
+    'PRODID:-//Voyiant//Trip Planner//DE',
     'CALSCALE:GREGORIAN',
   ]
   for (const day of plan.days) {

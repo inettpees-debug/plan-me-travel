@@ -1,7 +1,12 @@
-# Plan me Travel
+# Voyiant
 
 Reiseziele sammeln – den Tagesplan baut die App: um Wetter, Besucherzeiten,
 **echte Fahrpläne** und Verkehrsmittel herum.
+
+**Marke:** Voyiant – „From inspiration to experience.“ Claim: „Irgendwo wartet
+etwas auf dich.“ / „Somewhere, something awaits.“ Technische Bezeichner
+(Repo-Name, Paketname, localStorage-Key) bleiben bewusst `plan-me-travel`,
+bis eine Umbenennung mit Datenmigration bewusst umgesetzt wird.
 
 ## Features
 
@@ -22,10 +27,10 @@ Reiseziele sammeln – den Tagesplan baut die App: um Wetter, Besucherzeiten,
 - **Unterkunft als Hauptpunkt**: Unterkunft im Setup per Suche setzen; Tages-
   routen starten an der Unterkunft, eigene Heimatbasis-Markierung auf der
   Karte, Plantext/Kalender nennen sie als „Heimatbasis"
-- **Flugticket-Export**: der fertige Reiseplan als Boarding Pass (Druck/PDF)
-  mit Perforationslinien und **QR-Code**, der den kompletten Plan als Text
-  kodiert – überall scannbar, ohne Server. Wenn später Buchungen/Accounts
-  existieren, kann derselbe QR eine Link-Tree-URL tragen
+- **Flugticket-Export (vorbereitet, ruht)**: Komponente für den Reiseplan als
+  Boarding Pass (Druck/PDF) mit Perforationslinien und **QR-Code**, der den
+  kompletten Plan als Text kodiert – vollständig gebaut, aber ohne UI-Zugang;
+  sie wartet auf die Backend-Phase (QR dann als Link-Tree-URL)
 - **Feste Termine**: Konzerte & Co. mit fester Uhrzeit (optional festem Tag)
   bilden das chronologische Rückgrat des Tages – freie Ziele füllen die
   Lücken davor und dazwischen; feste Termine werden bei Konflikten nie
@@ -47,8 +52,9 @@ Reiseziele sammeln – den Tagesplan baut die App: um Wetter, Besucherzeiten,
 - **Konfliktdialog**: was nicht passt und warum; Streichen, kürzen,
   Tagesfenster erweitern oder einen Tag dazubuchen – dann neu planen
 - **Deutsch/Englisch** umschaltbar
-- **Exporte**: Kalenderdatei (.ics, inkl. Pausen), Reise-Backup (.json) + Import,
-  Druck-/PDF-Ansicht, Plan per mailto an E-Mail senden
+- **Exporte**: Plan per mailto an E-Mail senden; Reise-Backup (.json) + Import.
+  Kalenderdatei (.ics, inkl. Pausen) und Druck-/PDF-Ansicht sind gebaut, haben
+  aber aktuell keinen UI-Zugang und ruhen bis zur Backend-Phase
 - **Speichern** im Browser (localStorage), mehrere Reisen verwaltbar
 
 ## Starten
@@ -107,6 +113,7 @@ src/
     nominatim.ts      Ortssuche + Rückwärtssuche (throttled, ortsgebunden)
     overpass.ts       Entdecken: OSM-Orte nach Kategorie/Radius (Mirror-Fallback)
     wikidata.ts       Bekanntheit: Anzahl Wikipedia-Sprachversionen (batched)
+    wikipedia.ts      Info-Ansicht: Artikel über QID-Sitelinks oder Namenssuche
     openmeteo.ts      Wetter + UTC-Offset des Reiseziels
     osrm.ts           Reisezeit-Matrix & Routengeometrie (Cache + Fallback)
     transit.ts        Echte Fahrplanverbindungen (VBB journeys, Cache + Fallback)
@@ -115,11 +122,14 @@ src/
     crowds.ts         Stoßzeiten-Heuristiken je Kategorie/Wochentag/Stunde
     sequence.ts       Nearest-Neighbor + 2-opt Reihenfolge-Optimierung
     plan.ts           Kernplaner v2: Zuordnung + Clustering, feste Termine als
-                      chronologisches Rückgrat, Pausen, Fenster-Füllung
+                      chronologisches Rückgrat, Pausen, Fenster-Füllung, manuelle
+                      Pins, Einschränkungen, Konflikt-Gründe
+    budget.ts         Budget-Zusammenfassung (rein, getestet)
     advice.ts         Tagespass-Empfehlung + Verkehrsverbünde
     orchestrate.ts    Lädt Wetter + Matrix, startet den Planer
   components/         SetupView, PlacesView, ExplorerView, PlanView, MapView, …
-  export/             ics.ts (Kalender inkl. Pausen), share.ts (Plantext/mailto)
+  export/             ics.ts (Kalender inkl. Pausen, ruht), share.ts (Plantext/mailto),
+                      boardingPass.tsx (Flugticket + QR-Payload, ruht)
 ```
 
 Der Planer ist eine reine Funktion `buildPlan(trip, weather, matrix)` und

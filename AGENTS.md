@@ -1,7 +1,9 @@
-# AGENTS.md – Arbeitskonventionen für Plan me Travel
+# AGENTS.md – Arbeitskonventionen für Voyiant
 
 Der vollständige Projektzustand (Features, Architektur, Grenzen, Roadmap) liegt im
-`Plan-me-Travel-Handoff.md` **außerhalb des Repos** (lokaler Desktop) – dort zuerst lesen.
+`Voyiant-Handoff.md` **außerhalb des Repos** (lokaler Desktop) – dort zuerst lesen.
+Technische Bezeichner (Repo-Name, Paketname, localStorage-Key) bleiben bewusst
+`plan-me-travel`; Voyiant ist die Marke, nicht der Code-Name.
 
 ## Zustand ableiten – nicht erraten
 

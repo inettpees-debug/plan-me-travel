@@ -1,6 +1,6 @@
 // Deutsch – alle UI-Texte
 export const de = {
-  appTagline: 'Reiseziele sammeln. Den Plan baut die App.',
+  appTagline: 'Irgendwo wartet etwas auf dich.',
   // Sidebar
   trips: 'Reisen',
   newTrip: 'Neue Reise',
@@ -112,7 +112,7 @@ export const de = {
   homeBase: 'Heimatbasis',
   // Boarding pass
   boardingPass: 'Flugticket (PDF)',
-  boardingPassTitle: 'PLAN ME TRAVEL',
+  boardingPassTitle: 'VOYIANT',
   passenger: 'REISEGAST',
   boardingPassFrom: 'VON',
   boardingPassDate: 'DATUM',

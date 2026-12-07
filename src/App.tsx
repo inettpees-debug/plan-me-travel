@@ -81,7 +81,7 @@ export default function App() {
             <path d="M8 9h4l8 14h-4z" fill="#ffffff" />
             <path d="M16 9h-4l8 14h4z" fill="#1d5fbf" />
           </svg>
-          <span>Plan me Travel</span>
+          <span>Voyiant</span>
         </div>
         <p className="tagline">{t('appTagline')}</p>
 
@@ -206,7 +206,7 @@ function Welcome() {
 
   return (
     <section className="welcome">
-      <h1>Plan me Travel</h1>
+      <h1>Voyiant</h1>
       <p>{t('appTagline')}</p>
       <div className="welcome-actions">
         <button className="btn btn-primary" onClick={() => createTrip({})}>

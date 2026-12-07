@@ -134,7 +134,7 @@ describe('buildQrPayload', () => {
     const t = trip([poi('a', 'Museumsinsel', 52.52, 13.397, 'museum')])
     const p = plan(t)
     const payload = buildQrPayload(t, p, 'Vollständiger Plan im PDF')
-    expect(payload).toContain('PLAN ME TRAVEL')
+    expect(payload).toContain('VOYIANT')
     expect(payload).toContain('Berlin')
     expect(payload).toContain('D1:')
     expect(payload).toContain('Museumsinsel')
