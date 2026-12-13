@@ -1,0 +1,68 @@
+{
+  "_doc": "Welche Kacheln auf welcher Seite in welcher Größe stehen. Seiten werden aus dieser Liste gerendert, nicht als feste JSX-Bäume. 'source' sagt, woher der Inhalt kommt; 'select' beschreibt den Auswahl-Algorithmus. Reihenfolge und Größen kann ein Algorithmus später überschreiben. Variante J: Startseite nur 7 Kacheln; alle weiteren Funktionen leben auf den Unterseiten.",
+  "pages": {
+    "index": [
+      {
+        "slot": "hero",
+        "span": 8,
+        "color": "primary",
+        "source": "copy.hero"
+      },
+      {
+        "slot": "inspo-board",
+        "span": 4,
+        "rowSpan": 2,
+        "color": "white",
+        "source": "assets",
+        "select": {
+          "kind": "scene",
+          "limit": 5,
+          "rankBy": "preferences.categoryScores",
+          "fallback": "curated"
+        }
+      },
+      {
+        "slot": "next-event",
+        "span": 4,
+        "color": "accent",
+        "source": "events",
+        "select": {
+          "from": "today",
+          "rankBy": [
+            "user.region",
+            "user.interests"
+          ],
+          "limit": 1,
+          "hideIfEmpty": true
+        }
+      },
+      {
+        "slot": "whu",
+        "span": 4,
+        "color": "white"
+      },
+      {
+        "slot": "plan-demo",
+        "span": 7,
+        "color": "wine",
+        "source": "planner.buildPlan|demo.samplePlan"
+      },
+      {
+        "slot": "business",
+        "span": 5,
+        "color": "white",
+        "source": "copy.business"
+      },
+      {
+        "slot": "feature:booking",
+        "span": 12,
+        "color": "primary"
+      }
+    ],
+    "inspiration": "siehe pages/inspiration.html – Bild-Kacheln als Slots {'slot':'image','select':{'kind':'scene','rankBy':'preferences.categoryScores'}} zwischen den Feature-Kacheln; Größen 3/4/5 Spalten abwechselnd.",
+    "planen": "siehe pages/planen.html – Feature-Kacheln aus features.json (pages enthält 'planen').",
+    "buchen": "siehe pages/buchen.html",
+    "geschaeftsreisen": "siehe pages/geschaeftsreisen.html – Event-Liste aus events.json (Datum >= heute, limit 5).",
+    "beta": "siehe pages/beta.html"
+  }
+}

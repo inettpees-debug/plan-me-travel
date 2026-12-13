@@ -1,0 +1,469 @@
+/* Voyiant Website – Design-Tokens Variante J (13.12.2026)
+   Quelle: voyiant-website/DESIGN.md + data/theme.json. Werte nicht neu erfinden.
+   Regeln: überwiegend weiße Kacheln; pro Grid-Band höchstens je eine Kachel in
+   Ultramarin/Weinrot/Gelb; nie zwei gleiche Farben direkt neben-/übereinander;
+   keine Verläufe auf Kacheln, keine Rahmen; nichts verlässt die Kachel.
+   Gelb = „hier passiert etwas“ (Termin & Anmeldung). */
+
+:root {
+  /* Flächen (nur diese fünf + soft) */
+  --ultramarin: #2f2cf5; /* primary – einzige stark gesättigte Fläche */
+  --weinrot: #b52a43; /* wine – dunkle Kacheln, Bald-Pill, Nav-CTA */
+  --gelb: #ffd43b; /* accent – CTA, Termin-Zettel, Termin-Punkt, Sonne, Akzent-Kacheln */
+  --weiss: #ffffff;
+  --soft: #eef4fb; /* Chips, innere Karten auf Weiß */
+
+  /* Text */
+  --text: #101114; /* Schriftfarbe, nie Flächenfarbe */
+  --muted-white-tile: #4a4d57; /* Sekundärtext auf Weiß/Soft */
+  --muted-primary: #d6d8ff; /* Sekundärtext auf Ultramarin */
+  --muted-wine: #f6e4e8; /* Sekundärtext/Labels auf Weinrot */
+  --muted-accent: #2a160e; /* Sekundärtext auf Gelb */
+
+  /* Tagesplan */
+  --plan-tag: #c9ccd4; /* Tag-Pills im Plan */
+  --plan-line: rgba(255, 255, 255, 0.12); /* Zeilentrenner auf dunklen Kacheln */
+
+  /* Himmel (heller als Variante davor) */
+  --sky-gradient: linear-gradient(
+    180deg,
+    #cfeaff 0%,
+    #e0f1ff 35%,
+    #edf6ff 65%,
+    #f4f9ff 92%
+  );
+  --sky-bottom: #f4f9ff;
+
+  /* Raster */
+  --grid-columns: 12;
+  --grid-gap: 18px;
+  --container-max: 1280px;
+  --radius-tile: 32px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+
+  /* Schriften */
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-label: 'Pixelify Sans', monospace;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--sky-bottom);
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--text);
+}
+a:hover {
+  color: var(--ultramarin);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+/* Pixelify-Labels (statt Eyebrows in Versalien) */
+.label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Himmel & Wolken ---------- */
+
+.v-root {
+  position: relative;
+  min-height: 100vh;
+  background: var(--sky-gradient);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.sky-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9%;
+  background: var(--sky-bottom);
+}
+
+.v-cloud {
+  position: absolute;
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-cloud {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Container & Bento ---------- */
+
+.v-container {
+  position: relative;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 28px 40px 96px;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+/* ---------- Kachel ---------- */
+/* Nichts verlässt die Kachel: overflow hidden, Überläufer sind verboten. */
+
+.tile {
+  position: relative;
+  border-radius: var(--radius-tile);
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flächenfarben – nur Token, keine Hex-Werte im JSX */
+.tile-primary {
+  background: var(--ultramarin);
+  color: #fff;
+}
+.tile-wine {
+  background: var(--weinrot);
+  color: #fff;
+}
+.tile-accent {
+  background: var(--gelb);
+  color: var(--text);
+}
+.tile-white {
+  background: var(--weiss);
+  color: var(--text);
+}
+
+.tile-primary .muted,
+.tile-wine .muted {
+  color: var(--muted-primary);
+}
+.tile-wine .muted,
+.tile-wine .label {
+  color: var(--muted-wine);
+}
+.tile-primary .label {
+  color: #fff;
+}
+.tile-accent .muted {
+  color: var(--muted-accent);
+}
+.tile-white .muted {
+  color: var(--muted-white-tile);
+}
+
+.muted {
+  opacity: 1;
+}
+
+/* ---------- Bausteine ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-lg {
+  height: 54px;
+  padding: 0 28px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.btn-accent {
+  background: var(--gelb);
+  color: var(--text);
+} /* Hauptaktion: Anmeldung/Termin */
+.btn-wine {
+  background: var(--weinrot);
+  color: #fff;
+}
+.btn-primary {
+  background: var(--ultramarin);
+  color: #fff;
+}
+.btn-white {
+  background: #fff;
+  color: var(--text);
+}
+
+.pill-soon {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--weinrot);
+  color: #fff;
+  white-space: nowrap;
+  flex: none;
+}
+/* Bald-Pill auf dunklen Kacheln: weiß mit dunkler Schrift */
+.on-dark .pill-soon {
+  background: #fff;
+  color: var(--text);
+}
+
+.chip {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.on-dark .chip {
+  background: #fff;
+  color: var(--text);
+}
+
+/* Pixel-Bilder: immer scharf */
+.pixel-img {
+  image-rendering: pixelated;
+}
+
+/* Pixel-Karte: weißer Rand, gedreht, Schatten (innerhalb der Kachel!) */
+.pixel-card {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 4px solid #fff;
+  box-shadow: 0 14px 20px 24px rgba(16, 17, 20, 0.18);
+}
+
+/* Tagesplan-Zeile: Raster 60px | 18px | 1fr | auto */
+.plan-row {
+  display: grid;
+  grid-template-columns: 60px 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  border-top: 1px solid var(--plan-line);
+}
+.plan-time {
+  font-family: var(--font-label);
+  font-size: 16px;
+}
+.plan-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.plan-tag {
+  font-family: var(--font-label);
+  font-size: 13px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-tag);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Bild-Kachel: Pixel-Bild füllt die Fläche, Label-Pill unten links */
+.image-tile {
+  padding: 0 !important;
+}
+.image-tile .image-tile-label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  z-index: 2;
+}
+
+/* ---------- Navigation ---------- */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+}
+.wordmark {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  font-size: 32px;
+  text-decoration: none;
+  color: var(--text);
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.nav-links a {
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+}
+.nav-links a.active {
+  background: #fff;
+}
+.nav-burger {
+  display: none;
+  height: 44px;
+  width: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--weinrot);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.nav-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: var(--radius-tile);
+  background: #fff;
+  margin-bottom: 24px;
+}
+.nav-mobile a {
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+}
+.nav-mobile a.active {
+  background: var(--soft);
+}
+.nav-mobile-open .nav-mobile {
+  display: flex;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  margin-top: 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.footer-claim {
+  font-family: var(--font-label);
+  font-size: 18px;
+}
+.footer-links {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+}
+.lang-switch {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.lang-switch button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: var(--font-label);
+  cursor: pointer;
+  color: var(--text);
+  padding: 0;
+}
+.lang-switch button.active {
+  color: var(--ultramarin);
+  font-weight: 700;
+}
+.lang-switch button:disabled {
+  color: var(--muted-white-tile);
+  cursor: default;
+}
+
+/* ---------- Mobil: unter 900px ---------- */
+
+@media (max-width: 900px) {
+  .bento > * {
+    grid-column: span 12 !important;
+    grid-row: auto !important;
+  }
+  .hero-h {
+    font-size: 48px !important;
+  }
+  .nav-links {
+    display: none !important;
+  }
+  .nav-burger {
+    display: inline-flex;
+  }
+  .v-container {
+    padding: 20px 16px 64px;
+  }
+}

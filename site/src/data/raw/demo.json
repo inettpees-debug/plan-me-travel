@@ -1,0 +1,110 @@
+{
+  "_doc": "NUR Demo-Daten für ausgeloggte Besucher:innen. Eingeloggt kommen dieselben Strukturen aus dem Backend: Trips (B1), Vorlieben GET /auth/me/preferences (B2), Wetter (Open-Meteo), Plan aus buildPlan(). Die Komponenten dürfen den Unterschied nicht kennen.",
+  "samplePlan": {
+    "_hint": "Besser: echten Plan mit buildPlan() aus einer Demo-Reise erzeugen statt dieser Liste.",
+    "dayLabel": "Samstag · London",
+    "anchor": {
+      "time": "20:00",
+      "title": "Konzert"
+    },
+    "stops": [
+      {
+        "time": "10:00",
+        "name": "Tate Modern",
+        "category": "Kultur",
+        "tag": "Kultur"
+      },
+      {
+        "time": "12:30",
+        "name": "Mittag · Borough Market",
+        "category": "Pause",
+        "tag": "Pause"
+      },
+      {
+        "time": "14:00",
+        "name": "British Museum",
+        "category": "Kultur",
+        "tag": "Regentag"
+      },
+      {
+        "time": "17:30",
+        "name": "Abendessen in Brixton",
+        "category": "Essen",
+        "tag": "12 Min. zu Fuß"
+      },
+      {
+        "time": "20:00",
+        "name": "Konzert · O2 Academy Brixton",
+        "category": "Veranstaltung",
+        "tag": "Dein Termin",
+        "fixed": true
+      }
+    ]
+  },
+  "weather": {
+    "_hint": "Live aus Open-Meteo für die Stadt des nächsten Termins.",
+    "label": "Sa · London",
+    "tempC": 9,
+    "headline": "Regen ab 15 Uhr? Museum zuerst."
+  },
+  "profile": {
+    "initial": "L",
+    "pastTrips": [
+      {
+        "city": "Lissabon",
+        "month": "2026-05",
+        "asset": "lissabon"
+      },
+      {
+        "city": "Kopenhagen",
+        "month": "2026-08",
+        "asset": "kopenhagen"
+      },
+      {
+        "city": "München",
+        "month": "2026-10",
+        "asset": "muenchen"
+      },
+      {
+        "city": "Paris",
+        "month": "2026-11",
+        "asset": "paris"
+      }
+    ],
+    "preferences": {
+      "topCategories": [
+        "Kultur",
+        "Aussicht",
+        "Essen"
+      ],
+      "typicalBudgetEur": 180
+    }
+  },
+  "tripPass": {
+    "city": "München",
+    "items": [
+      "Do · ICE 09:12",
+      "Do–Sa · DLD",
+      "Fr · Hotel",
+      "Sa · Stadtführung"
+    ]
+  },
+  "suggestions": [
+    {
+      "name": "Nyhavn",
+      "distanceKm": 4,
+      "asset": "kopenhagen"
+    },
+    {
+      "name": "Bergsee",
+      "distanceKm": 28,
+      "asset": "alpen"
+    },
+    {
+      "name": "Open-Air-Bühne",
+      "distanceKm": 6,
+      "asset": "konzert"
+    }
+  ],
+  "budgetTip": "9,90 € Tagespass statt 5 × 3,80 €"
+}

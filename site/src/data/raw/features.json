@@ -1,0 +1,277 @@
+{
+  "_doc": "Alle Funktions-Kacheln. status 'live' | 'soon' steuert die 'Bald'-Pill automatisch – nie von Hand setzen. Wenn ein Feature live geht: status ändern, fertig.",
+  "features": [
+    {
+      "id": "explorer",
+      "title": "Alles in deiner Nähe.",
+      "text": "Orte aus OpenStreetMap im Umkreis von 1 bis 10 km – ohne Suchbegriff, nach Kategorie gefiltert.",
+      "status": "live",
+      "icon": "lupe",
+      "pages": [
+        "inspiration"
+      ]
+    },
+    {
+      "id": "fame",
+      "title": "Klassiker oder Geheimtipp.",
+      "text": "Ab 15 Wikipedia-Sprachversionen ist ein Ort ein Klassiker – Bekanntheit, die man nicht kaufen kann.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "inspiration"
+      ],
+      "stat": "15+",
+      "config": {
+        "classicMinSitelinks": 15
+      }
+    },
+    {
+      "id": "place-info",
+      "title": "Erst schauen, dann sammeln.",
+      "text": "Zu jedem Ort ein Wikipedia-Text, ein Bild und eine Mini-Karte.",
+      "status": "live",
+      "icon": "fahne",
+      "pages": [
+        "inspiration"
+      ]
+    },
+    {
+      "id": "inspo-board",
+      "title": "Sammle, was dich reizt.",
+      "text": "Dein Board für Orte aus Reels, Guides und Tipps von Freund:innen.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "index",
+        "inspiration"
+      ]
+    },
+    {
+      "id": "inspo-suggestions",
+      "title": "Deine Sammlung denkt mit.",
+      "text": "Planst du eine Reise, schlägt Voyiant gesammelte Orte im Umkreis von 30 km vor.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "inspiration"
+      ],
+      "config": {
+        "radiusKm": 30
+      }
+    },
+    {
+      "id": "preferences",
+      "title": "Passt zu dir.",
+      "text": "Kategorien, die du oft wählst, rutschen nach oben.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "inspiration"
+      ]
+    },
+    {
+      "id": "fixed-anchor",
+      "title": "Dein Termin ist das Rückgrat.",
+      "text": "Konzert, Spiel oder Meeting mit fester Uhrzeit – alle anderen Orte füllen die Lücken davor und danach.",
+      "status": "live",
+      "icon": "ticket",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "Wetter, das stimmt.",
+      "text": "Draußen bei Sonne, Museum bei Regen – mit echter Vorhersage bis 16 Tage im Voraus.",
+      "status": "live",
+      "icon": "regen",
+      "pages": [
+        "planen"
+      ],
+      "config": {
+        "forecastDays": 16
+      }
+    },
+    {
+      "id": "crowds",
+      "title": "Weniger anstehen.",
+      "text": "Voyiant kennt typische Stoßzeiten und schiebt Besuche, wenn Luft im Plan ist.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "breaks",
+      "title": "Pausen sind eingeplant.",
+      "text": "Mittagessen und Kaffeepause bekommen ihr eigenes Zeitfenster – einstellbar pro Tag.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "planen"
+      ],
+      "config": {
+        "lunchDefaultMin": 45
+      }
+    },
+    {
+      "id": "clustering",
+      "title": "Kurze Wege.",
+      "text": "Was nah beieinander liegt, landet am selben Tag.",
+      "status": "live",
+      "icon": "berg",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "home-base",
+      "title": "Jeder Tag startet zu Hause.",
+      "text": "Deine Unterkunft ist Start und Ziel jeder Tagesroute.",
+      "status": "live",
+      "icon": "haus",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "conflicts",
+      "title": "Ehrlich statt still.",
+      "text": "Passt etwas nicht rein, sagt Voyiant dir warum – und bietet Lösungen an.",
+      "status": "live",
+      "icon": null,
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "Budget im Blick.",
+      "text": "Eintritte und Nahverkehr werden live gerechnet – mit Warnung, bevor es zu teuer wird.",
+      "status": "live",
+      "icon": "geld",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "restrictions",
+      "title": "Für jedes Tempo.",
+      "text": "Rollstuhlgerecht, langsam unterwegs oder lieber ruhige Orte – der Plan richtet sich danach.",
+      "status": "live",
+      "icon": "tempo",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "transit",
+      "title": "Echte Verbindungen.",
+      "text": "In Berlin und Brandenburg mit echtem Fahrplan, sonst als klar gekennzeichnete Schätzung.",
+      "status": "live",
+      "icon": "zug",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "mail-export",
+      "title": "Plan mitnehmen.",
+      "text": "Dein kompletter Plan per Mail aufs Handy.",
+      "status": "live",
+      "icon": "pfeil",
+      "pages": [
+        "planen"
+      ]
+    },
+    {
+      "id": "no-paid-rankings",
+      "title": "Keine bezahlten Rankings.",
+      "text": "Vorschläge aus offenen Daten – niemand kauft sich in deinen Plan.",
+      "status": "live",
+      "icon": null,
+      "pages": []
+    },
+    {
+      "id": "group",
+      "title": "Gemeinsam reisen.",
+      "text": "Plant in einer Gruppe und teilt den Plan per Link. Wer später nachreist, bekommt seinen Plan ab der Ankunft.",
+      "status": "soon",
+      "icon": "gruppe",
+      "pages": [
+        "planen",
+        "buchen",
+        "geschaeftsreisen"
+      ],
+      "roadmap": "Ideen-Pool: Nachreisende"
+    },
+    {
+      "id": "social-import",
+      "title": "Vom Reel zum Plan.",
+      "text": "Schick uns ein Reise-Video – Voyiant findet die Orte darin.",
+      "status": "soon",
+      "icon": "telefon",
+      "pages": [
+        "inspiration"
+      ],
+      "roadmap": "B6",
+      "config": {
+        "freePerDay": 3
+      }
+    },
+    {
+      "id": "booking",
+      "title": "Gebucht, wo du planst.",
+      "text": "Tickets, Führungen, Anreise und Unterkunft direkt aus dem Plan buchen.",
+      "status": "soon",
+      "icon": "ticket",
+      "pages": [
+        "index",
+        "buchen"
+      ],
+      "roadmap": "B5"
+    },
+    {
+      "id": "trip-pass",
+      "title": "Ein Code, alle Tickets.",
+      "text": "Dein Trip Pass führt zu einer Seite mit allen Infos und Tickets deiner Reise.",
+      "status": "soon",
+      "icon": "qr",
+      "pages": [
+        "buchen"
+      ],
+      "roadmap": "B4"
+    },
+    {
+      "id": "guides",
+      "title": "Voyiant Guides",
+      "text": "Kuratierte Stadt-Guides, von Menschen ausgewählt.",
+      "status": "soon",
+      "icon": null,
+      "pages": [
+        "inspiration"
+      ]
+    },
+    {
+      "id": "trend",
+      "title": "Gerade im Trend.",
+      "text": "Was viele gerade suchen – anonym gezählt, ohne Profile.",
+      "status": "soon",
+      "icon": "trend",
+      "pages": [
+        "inspiration"
+      ],
+      "roadmap": "Ideen-Pool: Hype-Signal"
+    },
+    {
+      "id": "hiking",
+      "title": "Bald auch wandern.",
+      "text": "Wanderrouten statt Stadtziele.",
+      "status": "soon",
+      "icon": "berg",
+      "pages": [],
+      "roadmap": "Ideen-Pool: Wander-/Abenteuerurlaube"
+    }
+  ]
+}

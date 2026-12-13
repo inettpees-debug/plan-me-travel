@@ -1,0 +1,460 @@
+{
+  "_doc": "Bild-Katalog. Komponenten bekommen Bilder NUR über diese Einträge (id/src/alt/Tags), nie per festem Import. Ein Ranking-Algorithmus kann über categories/tags/city filtern und sortieren. Neue Bilder = neuer Eintrag, kein Code-Änderung.",
+  "assets": [
+    {
+      "id": "lissabon",
+      "kind": "scene",
+      "src": "assets/pixel/lissabon.png",
+      "src1x": "assets/pixel/1x/lissabon.png",
+      "width": 48,
+      "height": 64,
+      "alt": "Gelbe Straßenbahn in Lissabon",
+      "city": "Lissabon",
+      "country": "PT",
+      "categories": [
+        "Kultur",
+        "Sehenswürdigkeit"
+      ],
+      "tags": [
+        "Stadt",
+        "Altstadt",
+        "Sonne"
+      ]
+    },
+    {
+      "id": "kopenhagen",
+      "kind": "scene",
+      "src": "assets/pixel/kopenhagen.png",
+      "src1x": "assets/pixel/1x/kopenhagen.png",
+      "width": 48,
+      "height": 64,
+      "alt": "Bunte Häuser am Nyhavn in Kopenhagen",
+      "city": "Kopenhagen",
+      "country": "DK",
+      "categories": [
+        "Sehenswürdigkeit",
+        "Aussicht"
+      ],
+      "tags": [
+        "Stadt",
+        "Wasser",
+        "Hafen"
+      ]
+    },
+    {
+      "id": "muenchen",
+      "kind": "scene",
+      "src": "assets/pixel/muenchen.png",
+      "src1x": "assets/pixel/1x/muenchen.png",
+      "width": 48,
+      "height": 64,
+      "alt": "Surfer auf dem Eisbach in München",
+      "city": "München",
+      "country": "DE",
+      "categories": [
+        "Natur",
+        "Erlebnis"
+      ],
+      "tags": [
+        "Stadt",
+        "Wasser",
+        "Sport"
+      ]
+    },
+    {
+      "id": "paris",
+      "kind": "scene",
+      "src": "assets/pixel/paris.png",
+      "src1x": "assets/pixel/1x/paris.png",
+      "width": 48,
+      "height": 64,
+      "alt": "Basilika auf dem Montmartre in Paris",
+      "city": "Paris",
+      "country": "FR",
+      "categories": [
+        "Kultur",
+        "Aussicht"
+      ],
+      "tags": [
+        "Stadt",
+        "Wahrzeichen"
+      ]
+    },
+    {
+      "id": "london",
+      "kind": "scene",
+      "src": "assets/pixel/london.png",
+      "src1x": "assets/pixel/1x/london.png",
+      "width": 48,
+      "height": 64,
+      "alt": "Blumenmarkt in der Columbia Road in London",
+      "city": "London",
+      "country": "GB",
+      "categories": [
+        "Shopping",
+        "Geheimtipp"
+      ],
+      "tags": [
+        "Stadt",
+        "Markt"
+      ]
+    },
+    {
+      "id": "konzert",
+      "kind": "scene",
+      "src": "assets/pixel/konzert.png",
+      "src1x": "assets/pixel/1x/konzert.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Konzertbühne mit Lichtkegeln und Publikum",
+      "categories": [
+        "Veranstaltung",
+        "Abend"
+      ],
+      "tags": [
+        "Event",
+        "Musik",
+        "Nacht"
+      ]
+    },
+    {
+      "id": "amsterdam",
+      "kind": "scene",
+      "src": "assets/pixel/amsterdam.png",
+      "src1x": "assets/pixel/1x/amsterdam.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Grachtenhäuser und Fahrräder in Amsterdam",
+      "city": "Amsterdam",
+      "country": "NL",
+      "categories": [
+        "Sehenswürdigkeit"
+      ],
+      "tags": [
+        "Stadt",
+        "Wasser",
+        "Fahrrad"
+      ]
+    },
+    {
+      "id": "barcelona",
+      "kind": "scene",
+      "src": "assets/pixel/barcelona.png",
+      "src1x": "assets/pixel/1x/barcelona.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Strand mit Palmen in Barcelona",
+      "city": "Barcelona",
+      "country": "ES",
+      "categories": [
+        "Natur",
+        "Erholung"
+      ],
+      "tags": [
+        "Strand",
+        "Sonne",
+        "Meer"
+      ]
+    },
+    {
+      "id": "alpen",
+      "kind": "scene",
+      "src": "assets/pixel/alpen.png",
+      "src1x": "assets/pixel/1x/alpen.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Berge mit Bergsee und Hütte",
+      "categories": [
+        "Natur",
+        "Aussicht"
+      ],
+      "tags": [
+        "Berge",
+        "Wandern",
+        "See"
+      ]
+    },
+    {
+      "id": "stadion",
+      "kind": "scene",
+      "src": "assets/pixel/stadion.png",
+      "src1x": "assets/pixel/1x/stadion.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Fußballstadion mit Flutlicht",
+      "categories": [
+        "Veranstaltung",
+        "Sport"
+      ],
+      "tags": [
+        "Event",
+        "Fußball",
+        "Abend"
+      ]
+    },
+    {
+      "id": "berlin",
+      "kind": "scene",
+      "src": "assets/pixel/berlin.png",
+      "src1x": "assets/pixel/1x/berlin.png",
+      "width": 64,
+      "height": 64,
+      "alt": "Berlin mit Fernsehturm",
+      "city": "Berlin",
+      "country": "DE",
+      "categories": [
+        "Sehenswürdigkeit",
+        "Kultur"
+      ],
+      "tags": [
+        "Stadt",
+        "Wahrzeichen"
+      ]
+    },
+    {
+      "id": "gruppe",
+      "kind": "illustration",
+      "src": "assets/pixel/gruppe.png",
+      "src1x": "assets/pixel/1x/gruppe.png",
+      "width": 64,
+      "height": 32,
+      "alt": "Drei Reisende mit Koffern, eine kommt dazu",
+      "tags": [
+        "Gruppe",
+        "Nachreisende"
+      ]
+    },
+    {
+      "id": "telefon",
+      "kind": "illustration",
+      "src": "assets/pixel/telefon.png",
+      "src1x": "assets/pixel/1x/telefon.png",
+      "width": 40,
+      "height": 48,
+      "alt": "Handy mit Video, aus dem Orts-Pins springen",
+      "tags": [
+        "Social Media"
+      ]
+    },
+    {
+      "id": "kalender",
+      "kind": "illustration",
+      "src": "assets/pixel/kalender.png",
+      "src1x": "assets/pixel/1x/kalender.png",
+      "width": 64,
+      "height": 32,
+      "alt": "Kalender: Freitag Termin, Samstag und Sonntag frei",
+      "tags": [
+        "Geschäftsreise",
+        "Wochenende"
+      ]
+    },
+    {
+      "id": "zug",
+      "kind": "illustration",
+      "src": "assets/pixel/zug.png",
+      "src1x": "assets/pixel/1x/zug.png",
+      "width": 72,
+      "height": 24,
+      "alt": "Zug",
+      "tags": [
+        "Anreise"
+      ]
+    },
+    {
+      "id": "qr",
+      "kind": "illustration",
+      "src": "assets/pixel/qr.png",
+      "src1x": "assets/pixel/1x/qr.png",
+      "width": 25,
+      "height": 25,
+      "alt": "Dekorativer QR-Code (kein echter Code)",
+      "tags": [
+        "Trip Pass"
+      ],
+      "decorative": true
+    },
+    {
+      "id": "lupe",
+      "kind": "icon",
+      "src": "assets/pixel/lupe.png",
+      "src1x": "assets/pixel/1x/lupe.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Suche"
+      ]
+    },
+    {
+      "id": "haus",
+      "kind": "icon",
+      "src": "assets/pixel/haus.png",
+      "src1x": "assets/pixel/1x/haus.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Unterkunft"
+      ]
+    },
+    {
+      "id": "geld",
+      "kind": "icon",
+      "src": "assets/pixel/geld.png",
+      "src1x": "assets/pixel/1x/geld.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Budget"
+      ]
+    },
+    {
+      "id": "tempo",
+      "kind": "icon",
+      "src": "assets/pixel/tempo.png",
+      "src1x": "assets/pixel/1x/tempo.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Einschränkungen"
+      ]
+    },
+    {
+      "id": "trend",
+      "kind": "icon",
+      "src": "assets/pixel/trend.png",
+      "src1x": "assets/pixel/1x/trend.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Trend"
+      ]
+    },
+    {
+      "id": "berg",
+      "kind": "icon",
+      "src": "assets/pixel/berg.png",
+      "src1x": "assets/pixel/1x/berg.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Wandern/Wege"
+      ]
+    },
+    {
+      "id": "regen",
+      "kind": "icon",
+      "src": "assets/pixel/regen.png",
+      "src1x": "assets/pixel/1x/regen.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Wetter"
+      ]
+    },
+    {
+      "id": "koffer",
+      "kind": "icon",
+      "src": "assets/pixel/koffer.png",
+      "src1x": "assets/pixel/1x/koffer.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Geschäftsreise"
+      ]
+    },
+    {
+      "id": "pfeil",
+      "kind": "icon",
+      "src": "assets/pixel/pfeil.png",
+      "src1x": "assets/pixel/1x/pfeil.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Pfeil"
+      ]
+    },
+    {
+      "id": "blog",
+      "kind": "icon",
+      "src": "assets/pixel/blog.png",
+      "src1x": "assets/pixel/1x/blog.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Blog"
+      ]
+    },
+    {
+      "id": "hut",
+      "kind": "icon",
+      "src": "assets/pixel/hut.png",
+      "src1x": "assets/pixel/1x/hut.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "WHU/Studium"
+      ]
+    },
+    {
+      "id": "ticket",
+      "kind": "icon",
+      "src": "assets/pixel/ticket.png",
+      "src1x": "assets/pixel/1x/ticket.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Tickets/Termin"
+      ]
+    },
+    {
+      "id": "fahne",
+      "kind": "icon",
+      "src": "assets/pixel/fahne.png",
+      "src1x": "assets/pixel/1x/fahne.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Führungen/Info"
+      ]
+    },
+    {
+      "id": "bett",
+      "kind": "icon",
+      "src": "assets/pixel/bett.png",
+      "src1x": "assets/pixel/1x/bett.png",
+      "width": 16,
+      "height": 16,
+      "alt": "",
+      "decorative": true,
+      "tags": [
+        "Unterkunft buchen"
+      ]
+    }
+  ]
+}

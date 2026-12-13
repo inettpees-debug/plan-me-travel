@@ -1,0 +1,109 @@
+{
+  "_doc": "Design-Tokens Variante J (13.12.2026). Kachelfarben NICHT pro Kachel fest verdrahten: assignTileColors() vergibt sie. Regel: überwiegend 'white'; pro Bereich höchstens je eine Kachel 'primary', 'wine' und 'accent'; nie zwei gleiche Farben direkt neben-/übereinander. Ausnahmen über 'pinned'.",
+  "colors": {
+    "primary": "#2F2CF5",
+    "wine": "#B52A43",
+    "accent": "#FFD43B",
+    "white": "#FFFFFF",
+    "soft": "#EEF4FB",
+    "text": "#101114",
+    "sun": "#FFD43B"
+  },
+  "onColor": {
+    "primary": {
+      "text": "#FFFFFF",
+      "muted": "#D6D8FF",
+      "label": "#FFFFFF"
+    },
+    "wine": {
+      "text": "#FFFFFF",
+      "muted": "#F6E4E8",
+      "label": "#F6E4E8"
+    },
+    "accent": {
+      "text": "#101114",
+      "muted": "#2A160E"
+    },
+    "white": {
+      "text": "#101114",
+      "muted": "#4A4D57"
+    },
+    "soft": {
+      "text": "#101114",
+      "muted": "#4A4D57"
+    }
+  },
+  "tileRotation": [
+    "white",
+    "wine",
+    "white",
+    "accent",
+    "white",
+    "primary"
+  ],
+  "pinned": {
+    "hero": "primary",
+    "booking-home": "primary",
+    "whu-home": "white",
+    "whu-subpages": "primary"
+  },
+  "sky": {
+    "gradient": [
+      "#CFEAFF 0%",
+      "#E0F1FF 35%",
+      "#EDF6FF 65%",
+      "#F4F9FF 92%"
+    ],
+    "bottom": "#F4F9FF",
+    "cloudOpacityTop": 0.85,
+    "cloudDriftMax": 0.24
+  },
+  "fonts": {
+    "heading": "Bricolage Grotesque",
+    "label": "Pixelify Sans",
+    "body": "Plus Jakarta Sans"
+  },
+  "radius": {
+    "tile": 32,
+    "card": 20,
+    "pill": 999
+  },
+  "grid": {
+    "columns": 12,
+    "gap": 18,
+    "maxWidth": 1280
+  },
+  "components": {
+    "pillSoon": {
+      "bg": "wine",
+      "text": "#FFFFFF"
+    },
+    "navCta": {
+      "bg": "wine",
+      "text": "#FFFFFF"
+    },
+    "primaryCta": {
+      "bg": "accent",
+      "text": "#101114",
+      "note": "Warteliste, Zur Beta in Hero-Kacheln, Beta-Formular"
+    },
+    "chip": {
+      "bg": "soft",
+      "text": "#101114",
+      "onDark": "#FFFFFF"
+    },
+    "fixedAnchor": {
+      "bg": "accent",
+      "note": "Termin-Zettel und Termin-Punkt im Tagesplan"
+    },
+    "planTag": {
+      "bg": "#C9CCD4",
+      "text": "#101114"
+    }
+  },
+  "rules": {
+    "maxColors": "Ultramarin (einzige stark gesättigte Fläche), Weinrot, Gelb-Akzent, Weiß/Soft. Pixel-Bilder dürfen bunt sein.",
+    "noBreakout": "Nichts verlässt eine Kachel: .tile hat overflow:hidden.",
+    "sunException": "Die gelbe Sonne im Hero ist die einzige dekorative Form."
+  }
+}

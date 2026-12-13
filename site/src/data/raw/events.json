@@ -1,0 +1,102 @@
+{
+  "_doc": "Quelle: Notion-Datenbank 'Startup-, Tech- & Innovationsveranstaltungen weltweit' (Stand 13.12.2026). Später per API/Sync laden. Die Kachel 'Nächstes Event für dich' wählt per Algorithmus: Datum >= heute, dann nach Profil (Region, Interessen) sortieren. Ohne Treffer: Kachel ausblenden.",
+  "source": "notion:collection://4324233d-0f32-8185-b770-000b35288001",
+  "events": [
+    {
+      "name": "CES (Consumer Electronics Show)",
+      "city": "Las Vegas",
+      "country": "USA",
+      "region": "Nordamerika",
+      "start": "2027-01-06",
+      "end": "2027-01-09"
+    },
+    {
+      "name": "DLD (Digital-Life-Design)",
+      "city": "München",
+      "country": "Deutschland",
+      "region": "DACH",
+      "start": "2027-01-14",
+      "end": "2027-01-16"
+    },
+    {
+      "name": "sTARTUp Day",
+      "city": "Tartu",
+      "country": "Estland",
+      "region": "Europa",
+      "start": "2027-01-27",
+      "end": "2027-01-29"
+    },
+    {
+      "name": "Web Summit Qatar",
+      "city": "Doha",
+      "country": "Katar",
+      "region": "Rest der Welt",
+      "start": "2027-01-31",
+      "end": "2027-02-03"
+    },
+    {
+      "name": "STEP Conference",
+      "city": "Dubai",
+      "country": "VAE",
+      "region": "Rest der Welt",
+      "start": "2027-02-03",
+      "end": "2027-02-04"
+    },
+    {
+      "name": "Africa Tech Summit",
+      "city": "Nairobi",
+      "country": "Kenia",
+      "region": "Rest der Welt",
+      "start": "2027-02-10",
+      "end": "2027-02-11"
+    },
+    {
+      "name": "Polar Bear Pitching",
+      "city": "Oulu",
+      "country": "Finnland",
+      "region": "Europa",
+      "start": "2027-02-18",
+      "end": "2027-02-19"
+    },
+    {
+      "name": "4YFN (MWC)",
+      "city": "Barcelona",
+      "country": "Spanien",
+      "region": "Europa",
+      "start": "2027-03-01",
+      "end": "2027-03-04"
+    },
+    {
+      "name": "eMerge Americas",
+      "city": "Miami",
+      "country": "USA",
+      "region": "Nordamerika",
+      "start": "2027-03-02",
+      "end": "2027-03-04"
+    },
+    {
+      "name": "STARTUPLAND",
+      "city": "Köln",
+      "country": "Deutschland",
+      "region": "DACH",
+      "start": "2027-03-10",
+      "end": null
+    },
+    {
+      "name": "SKINNOVATION",
+      "city": "Innsbruck",
+      "country": "Österreich",
+      "region": "DACH",
+      "start": "2027-03-10",
+      "end": "2027-03-12"
+    },
+    {
+      "name": "NVIDIA GTC",
+      "city": "San Jose",
+      "country": "USA",
+      "region": "Nordamerika",
+      "start": "2027-03-15",
+      "end": "2027-03-18"
+    }
+  ]
+}
