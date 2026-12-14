@@ -82,4 +82,5 @@ export const en: Dict = {
   eventListHint: 'Source: our own research, as of December 2026.',
   viewPlan: 'To the planner',
   moreSoon: 'More of this – soon.',
+  monthsShort: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
 }

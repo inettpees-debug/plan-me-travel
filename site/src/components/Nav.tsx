@@ -47,7 +47,15 @@ export default function Nav() {
           aria-label="Menü"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? '×' : '☰'}
+          {open ? (
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          )}
         </button>
       </nav>
       <div className={open ? 'nav-mobile-open' : ''}>

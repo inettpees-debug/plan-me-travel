@@ -120,3 +120,34 @@ function daysBetween(fromIso: string, toIso: string): number {
   const to = new Date(`${toIso}T00:00:00Z`).getTime()
   return Math.round((to - from) / 86_400_000)
 }
+
+// ---------- reine Formatierer (Event-Datum) ----------
+
+export interface EventDateParts {
+  /** großer Tag der Pixelify-Zahl, z. B. "14" */
+  big: string
+  /** range-Zeile, z. B. "–16. Jan"; ohne end: Kurzmonat des Starts */
+  range: string
+  /** Jahr, z. B. "2027" */
+  year: string
+}
+
+/** Datumsteile für die Event-Kachel; months = 12 kurze Monatsnamen. */
+export function formatEventDate(event: EventItem, months: string[]): EventDateParts {
+  const start = event.start
+  const year = start.slice(0, 4)
+  const startDay = String(Number(start.slice(8, 10)))
+  if (!event.end || event.end === start) {
+    return { big: startDay, range: months[Number(start.slice(5, 7)) - 1], year }
+  }
+  const end = event.end
+  const endDay = String(Number(end.slice(8, 10)))
+  const endMonth = months[Number(end.slice(5, 7)) - 1]
+  return { big: startDay, range: `–${endDay}. ${endMonth}`, year }
+}
+
+/** Kurzer Event-Name: "DLD (Digital-Life-Design)" => "DLD". */
+export function shortEventName(name: string): string {
+  const cut = name.split(' (')[0]
+  return cut.length > 0 ? cut : name
+}

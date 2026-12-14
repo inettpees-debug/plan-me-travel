@@ -95,6 +95,8 @@ export const de = {
   // Generisch
   viewPlan: 'Zum Planer',
   moreSoon: 'Mehr davon – bald.',
+  // Monatsnamen (kurz) für Event-Datum, Komma-getrennt
+  monthsShort: 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez',
 }
 
 export type Dict = Record<keyof typeof de, string>

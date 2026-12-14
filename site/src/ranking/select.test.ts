@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { pickNextEvent, rankAssets, upcomingEvents, isUpcoming } from './select'
+import {
+  pickNextEvent,
+  rankAssets,
+  upcomingEvents,
+  isUpcoming,
+  formatEventDate,
+  shortEventName,
+} from './select'
 import { assets, events } from '../data'
 import type { EventItem, PixelAsset } from '../data/types'
 
@@ -107,5 +114,37 @@ describe('pickNextEvent / upcomingEvents', () => {
 
   it('leere Event-Liste => null', () => {
     expect(pickNextEvent([], { region: 'DACH', interests: [] }, TODAY)).toBeNull()
+  })
+})
+
+describe('formatEventDate / shortEventName', () => {
+  const DE = 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez'.split(',')
+
+  it('mehrtägig im selben Monat: großer Starttag, Range bis Endtag', () => {
+    const dld = events.find((e) => e.city === 'München')!
+    expect(formatEventDate(dld, DE)).toEqual({ big: '14', range: '–16. Jan', year: '2027' })
+  })
+
+  it('eintägig (end null): Range = Kurzmonat des Starts', () => {
+    const single: EventItem = {
+      name: 'X',
+      city: 'X',
+      country: 'X',
+      region: 'Europa',
+      start: '2027-03-10',
+      end: null,
+    }
+    expect(formatEventDate(single, DE)).toEqual({ big: '10', range: 'Mär', year: '2027' })
+  })
+
+  it('mehrtägig über Monatsgrenze: Endmonat zählt', () => {
+    const qatar = events.find((e) => e.city === 'Doha')!
+    expect(formatEventDate(qatar, DE)).toEqual({ big: '31', range: '–3. Feb', year: '2027' })
+  })
+
+  it('shortEventName schneidet Klammerzusatz', () => {
+    expect(shortEventName('DLD (Digital-Life-Design)')).toBe('DLD')
+    expect(shortEventName('CES (Consumer Electronics Show)')).toBe('CES')
+    expect(shortEventName('STARTUPLAND')).toBe('STARTUPLAND')
   })
 })

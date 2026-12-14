@@ -1,4 +1,6 @@
-// Platzhalter für Paket 2–4: Seite wird aus der Slot-Liste gerendert.
+import SlotRenderer from '../slots/SlotRenderer'
+
+/** Startseite: 7 Kacheln aus layout.json (Variante J). */
 export default function Home() {
-  return <section className="bento" />
+  return <SlotRenderer page="index" />
 }

@@ -4,9 +4,15 @@
 // stehen dieselben Seiten im selben Slot-Format als kuratierte Startwerte,
 // nach der visuellen Referenz pages/*.html (Variante J). Reihenfolge und
 // Größen kann ein Algorithmus später überschreiben.
-import type { ColorToken, LayoutSlot } from './types'
+import type { ColorToken, LayoutSlot, UserContext } from './types'
 
 import rawLayout from './raw/layout.json'
+
+/**
+ * Site-Nutzerkontext fürs Event-Ranking, ausgeloggt (Demo). Eingeloggt liefert
+ * B2/Profil dieselbe Struktur. Deutsch-first => DACH als Start-Region.
+ */
+export const defaultUser: UserContext = { region: 'DACH', interests: [] }
 
 /** Startseite: exakt die 7 Kacheln aus layout.json. */
 export const indexSlots: LayoutSlot[] = (rawLayout.pages.index as LayoutSlot[]).map(
