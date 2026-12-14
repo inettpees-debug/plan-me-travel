@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
 
-type Variant = 'accent' | 'wine' | 'primary' | 'white'
+type Variant = 'accent' | 'wine' | 'primary' | 'white' | 'soft'
 type Size = 'md' | 'lg'
 
 interface CommonProps {

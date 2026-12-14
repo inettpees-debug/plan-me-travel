@@ -1,4 +1,6 @@
-// Platzhalter für Paket 2–4: Seite wird aus der Slot-Liste gerendert.
+import SlotRenderer from '../slots/SlotRenderer'
+
+/** Planen-Seite: Kacheln aus der Slot-Liste (data/layout.ts). */
 export default function Planen() {
-  return <section className="bento" />
+  return <SlotRenderer page="planen" />
 }

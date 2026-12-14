@@ -165,6 +165,10 @@ export interface LayoutSlot {
   span: number
   rowSpan?: number
   color?: ColorToken
+  /** Seiten-Variante des Slots (z. B. Copy-Override 'planen', 'insp') */
+  variant?: string
+  /** Assets, die der Slot zeigt (Bild-Kachel: Szene; Feature: Icon/Bild) */
+  assets?: string[]
   /** nur für slot 'feature:…'/'image': welches Datum/Auswahl */
   select?: {
     kind?: string

@@ -5,6 +5,7 @@ import {
   upcomingEvents,
   isUpcoming,
   formatEventDate,
+  formatEventCompact,
   shortEventName,
 } from './select'
 import { assets, events } from '../data'
@@ -146,5 +147,20 @@ describe('formatEventDate / shortEventName', () => {
     expect(shortEventName('DLD (Digital-Life-Design)')).toBe('DLD')
     expect(shortEventName('CES (Consumer Electronics Show)')).toBe('CES')
     expect(shortEventName('STARTUPLAND')).toBe('STARTUPLAND')
+  })
+
+  it('formatEventCompact: kompakt "14.–16.01.", eintägig "27.01.", monatsübergreifend "31.01.–3.02."', () => {
+    expect(formatEventCompact(events.find((e) => e.city === 'München')!)).toBe('14.–16.01.')
+    expect(
+      formatEventCompact({
+        name: 'X',
+        city: 'X',
+        country: 'X',
+        region: 'Europa',
+        start: '2027-03-10',
+        end: null,
+      }),
+    ).toBe('10.03.')
+    expect(formatEventCompact(events.find((e) => e.city === 'Doha')!)).toBe('31.01.–3.02.')
   })
 })

@@ -151,3 +151,14 @@ export function shortEventName(name: string): string {
   const cut = name.split(' (')[0]
   return cut.length > 0 ? cut : name
 }
+
+/** Kompaktes Datum für die Event-Liste: "14.–16.01.", eintägig "27.01.". */
+export function formatEventCompact(event: EventItem): string {
+  const startDay = String(Number(event.start.slice(8, 10)))
+  const startMonth = event.start.slice(5, 7)
+  if (!event.end || event.end === event.start) return `${startDay}.${startMonth}.`
+  const endDay = String(Number(event.end.slice(8, 10)))
+  const endMonth = event.end.slice(5, 7)
+  if (endMonth === startMonth) return `${startDay}.–${endDay}.${endMonth}.`
+  return `${startDay}.${startMonth}.–${endDay}.${endMonth}.`
+}
