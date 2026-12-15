@@ -1,4 +1,6 @@
-// Platzhalter für Paket 2–4: Seite wird aus der Slot-Liste gerendert.
+import SlotRenderer from '../slots/SlotRenderer'
+
+/** Buchen: Hero (weiß, Trip Pass) + Buchungs-Kacheln + Beta-CTA. */
 export default function Buchen() {
-  return <section className="bento" />
+  return <SlotRenderer page="buchen" />
 }

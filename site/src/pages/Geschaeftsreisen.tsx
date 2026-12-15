@@ -1,4 +1,6 @@
-// Platzhalter für Paket 2–4: Seite wird aus der Slot-Liste gerendert.
+import SlotRenderer from '../slots/SlotRenderer'
+
+/** Geschäftsreisen: Hero + Kalender, 3 Schritte, Abend/Nacht, Events, WHU, Blog. */
 export default function Geschaeftsreisen() {
-  return <section className="bento" />
+  return <SlotRenderer page="geschaeftsreisen" />
 }

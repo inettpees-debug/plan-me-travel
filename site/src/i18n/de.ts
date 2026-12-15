@@ -61,6 +61,7 @@ export const de = {
   bizCal1: 'Fr · Termin',
   bizCal2: 'Sa · frei',
   bizCal3: 'So · frei',
+  bizCalFree: 'frei',
   bizStep1Title: 'Termin eintragen',
   bizStep1Text: 'Konferenz, Pitch oder Meeting – mit Tag und Uhrzeit. Er wird zum festen Anker.',
   bizStep2Title: 'Orte sammeln',
@@ -125,10 +126,13 @@ export const de = {
   betaOpt4: 'Einfach ein Städtetrip',
   betaOptWhu: 'Ich bin an der WHU (Studium oder Alumni)', // TODO Inett prüfen (früherer Zugang WHU)
   betaConsentText:
-    'Ich bin damit einverstanden, dass meine Eingaben für die Beta-Anmeldung gespeichert werden.', // TODO Inett prüfen (Text nicht in der Referenz)
-  betaConsentUpdates: 'Ich möchte Produkt-Updates bekommen.',
+    'Ich bin einverstanden, dass Voyiant mich zur Beta per E-Mail kontaktiert. Abmelden geht jederzeit.', // TODO Inett prüfen (Referenz-Text; juristisch prüfen, ob eine Speicher-Einwilligung nötig ist)
   betaSubmit: 'Auf die Warteliste',
   betaSuccess: 'Du bist dabei!',
+  betaSuccessText:
+    'Wir melden uns, sobald dein Beta-Platz frei ist – mit einem Link zu deiner ersten Reise.',
+  betaBackHome: 'Zurück zur Startseite',
+  betaFreeStat: '0 €',
   betaNoEndpoint:
     'Das Formular ist noch nicht angebunden – wir speichern noch nichts. Komm bald wieder.',
   betaError: 'Das hat leider nicht geklappt. Bitte später erneut versuchen.',

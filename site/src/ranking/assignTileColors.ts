@@ -29,10 +29,12 @@ interface Placed {
 
 const COLUMNS = 12
 
-/** pinned-Schlüssel für einen Slot im Seitenkontext ('index' = home). */
+/** pinned-Schlüssel für einen Slot im Seitenkontext ('index' = home).
+ *  hero gehört nur zur Startseite – Unterseiten-Heros tragen ihre kuratierte
+ *  Farbe in der Slot-Liste (Planen weinrot, Buchen weiß, Rest Ultramarin). */
 function pinnedKey(slot: string, page: string): string | null {
   const isHome = page === 'index'
-  if (slot === 'hero' || slot.startsWith('hero-')) return 'hero'
+  if (slot === 'hero' && isHome) return 'hero'
   if (slot === 'feature:booking' && isHome) return 'booking-home'
   if (slot === 'whu') return isHome ? 'whu-home' : 'whu-subpages'
   if (slot === 'cta-whu') return 'whu-subpages'

@@ -1,4 +1,6 @@
-// Platzhalter für Paket 2–4: Seite wird aus der Slot-Liste gerendert.
+import SlotRenderer from '../slots/SlotRenderer'
+
+/** Beta: Hero + Anmeldeformular (ehrlich ohne Endpunkt), FAQ, WHU. */
 export default function Beta() {
-  return <section className="bento" />
+  return <SlotRenderer page="beta" />
 }

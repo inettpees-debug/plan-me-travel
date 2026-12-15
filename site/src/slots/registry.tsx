@@ -18,6 +18,30 @@ import ConflictsTile from './ConflictsTile'
 import InspoSuggestTile from './InspoSuggestTile'
 import GuidesTile from './GuidesTile'
 import EventList from './EventList'
+import CopyTile from './CopyTile'
+import BusinessCalendar from './BusinessCalendar'
+import BetaForm from './BetaForm'
+import BetaFaq from './BetaFaq'
+
+/** Copy-Kacheln: Konfiguration liegt in CopyTile (COPY_TILES). */
+const COPY_SLOTS = new Set([
+  'booking:events',
+  'booking:tours',
+  'booking:transport',
+  'booking:hotel',
+  'booking:how',
+  'booking:in-plan',
+  'booking:pass',
+  'business-step-termin',
+  'business-step-sammeln',
+  'business-step-planen',
+  'business-abend',
+  'business-nacht',
+  'blog',
+  'beta-free',
+  'beta-trip',
+  'beta-feedback',
+])
 
 export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key: number) {
   // Feature-Slots: generische Kachel, Copy per Config (Basis oder Variante)
@@ -30,6 +54,8 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
     return <FeatureTile key={key} slot={slot} color={color} />
   }
 
+  if (COPY_SLOTS.has(slot.slot)) return <CopyTile key={key} slot={slot} color={color} />
+
   switch (slot.slot) {
     // Startseite (layout.json)
     case 'hero':
@@ -39,7 +65,7 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
     case 'next-event':
       return <NextEvent key={key} color={color} />
     case 'whu':
-      return <Whu key={key} color={color} variant={slot.variant} />
+      return <Whu key={key} color={color} span={slot.span} variant={slot.variant} />
     case 'plan-demo':
       return <PlanDemo key={key} color={color} />
     case 'business':
@@ -54,6 +80,9 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
     case 'hero-business':
     case 'hero-beta':
       return <HeroSub key={key} slotName={slot.slot} span={slot.span} color={color} />
+    case 'hero-buchen':
+      // Buchen-Seite: weiße Hero-Kachel mit Soft-Karte + Weinrot-CTA
+      return <BookingTile key={key} color={color} variant="page" />
     case 'day-plan-demo':
       return <DayPlanDemo key={key} color={color} />
     case 'cta-planen':
@@ -62,8 +91,13 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
       return <CtaBand key={key} slotName={slot.slot} span={slot.span} color={color} />
     case 'event-list':
       return <EventList key={key} color={color} />
+    case 'business-calendar':
+      return <BusinessCalendar key={key} color={color} assets={slot.assets} />
+    case 'beta-form':
+      return <BetaForm key={key} color={color} assets={slot.assets} />
+    case 'beta-faq':
+      return <BetaFaq key={key} color={color} />
     default:
-      // Paket 4: buchen- und beta-Slots (BetaForm, CopyTiles …)
       if (import.meta.env.DEV) {
         console.warn(`[site] unbekannter Slot auf Seite ${page}:`, slot.slot)
       }

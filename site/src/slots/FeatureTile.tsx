@@ -10,9 +10,10 @@ import type { ColorToken } from '../data/types'
 import type { TileColor } from '../ranking/assignTileColors'
 
 /**
- * Generische Funktions-Kachel: Icon (aus feature.icon oder slot.assets), große
- * Pixelify-Zahl (stat), Titel/Text aus i18n (Basis oder Seiten-Variante),
+ * Generische Funktions-Kachel: Icon (slot.assets überschreibt feature.icon),
+ * große Pixelify-Zahl (stat), Titel/Text aus i18n (Basis oder Seiten-Variante),
  * Bald-Pill aus status === 'soon' – nie von Hand gesetzt.
+ * Darstellung (Icon-Größe, Bildposition, Padding) aus featureConfig.
  */
 export default function FeatureTile({
   slot,
@@ -40,18 +41,36 @@ export default function FeatureTile({
 
   const bgAsset = copy.bgImg ? assetById(slot.assets?.[0]) : undefined
   const imgAsset = copy.imgBottomRight ? assetById(slot.assets?.[0] ?? feature?.icon ?? undefined) : undefined
-  const iconAsset = !copy.stat && !copy.imgBottomRight && !copy.bgImg ? assetById(feature?.icon ?? undefined) : undefined
+  const topRightAsset = copy.imgTopRight ? assetById(slot.assets?.[0] ?? feature?.icon ?? undefined) : undefined
+  const bottomAsset = copy.imgBottomStatic ? assetById(slot.assets?.[0] ?? feature?.icon ?? undefined) : undefined
+  const hasSpecialImg = !!(bgAsset || imgAsset || topRightAsset || bottomAsset)
+  const iconAsset =
+    !copy.stat && !hasSpecialImg ? assetById(slot.assets?.[0] ?? feature?.icon ?? undefined) : undefined
+
+  const padding = copy.padding ?? (big ? 36 : 26)
 
   return (
     <Tile
       span={slot.span}
       color={color as ColorToken | null}
-      style={{ padding: big ? 36 : 26, gap: big ? 14 : 10 }}
+      style={{
+        padding,
+        gap: big ? 14 : 10,
+        ...(copy.minHeight ? { minHeight: copy.minHeight } : {}),
+      }}
     >
       {bgAsset && (
         <PixelImage
           asset={bgAsset}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
+      )}
+      {iconAsset && (
+        <PixelImage
+          asset={iconAsset}
+          width={copy.iconSize ?? 72}
+          height={copy.iconSize ?? 72}
+          style={{ marginBottom: 'auto' }}
         />
       )}
       {copy.labelKey && (
@@ -60,9 +79,21 @@ export default function FeatureTile({
           {feature?.status === 'soon' && <PillSoon tone={dark ? 'light' : 'wine'} />}
         </span>
       )}
-      {stat && <span className="feature-stat">{stat}</span>}
-      {iconAsset && (
-        <PixelImage asset={iconAsset} width={72} height={72} style={{ marginBottom: 'auto' }} />
+      {stat && (
+        <span
+          className="feature-stat"
+          style={copy.statSize && copy.statSize !== 64 ? { fontSize: copy.statSize } : undefined}
+        >
+          {stat}
+        </span>
+      )}
+      {topRightAsset && (
+        <PixelImage
+          asset={topRightAsset}
+          width={copy.imgTopRight!.w}
+          height={copy.imgTopRight!.h}
+          style={{ position: 'absolute', top: 24, right: 20 }}
+        />
       )}
       {!copy.labelKey && feature?.status === 'soon' && (
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
@@ -93,6 +124,20 @@ export default function FeatureTile({
           <span>{demo.budgetTip}</span>
         </div>
       )}
+      {copy.imgBottomStatic &&
+        bottomAsset &&
+        (copy.imgBottomStatic.full ? (
+          <PixelImage
+            asset={bottomAsset}
+            style={{ marginTop: 'auto', width: '100%', height: 'auto', marginBottom: 0 }}
+          />
+        ) : (
+          <PixelImage
+            asset={bottomAsset}
+            width={copy.imgBottomStatic.w}
+            style={{ marginTop: 'auto', alignSelf: 'flex-end', height: 'auto', marginBottom: 0 }}
+          />
+        ))}
       {imgAsset && (
         <PixelImage
           asset={imgAsset}
