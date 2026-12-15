@@ -61,7 +61,6 @@ export const de = {
   bizCal1: 'Fr · Termin',
   bizCal2: 'Sa · frei',
   bizCal3: 'So · frei',
-  bizCalFree: 'frei',
   bizStep1Title: 'Termin eintragen',
   bizStep1Text: 'Konferenz, Pitch oder Meeting – mit Tag und Uhrzeit. Er wird zum festen Anker.',
   bizStep2Title: 'Orte sammeln',

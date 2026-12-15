@@ -52,7 +52,6 @@ export const en: Dict = {
   bizCal1: 'Fri · meeting',
   bizCal2: 'Sat · free',
   bizCal3: 'Sun · free',
-  bizCalFree: 'free',
   bizStep1Title: 'Add your date',
   bizStep1Text: 'Conference, pitch or meeting – with day and time. It becomes the fixed anchor.',
   bizStep2Title: 'Collect places',
