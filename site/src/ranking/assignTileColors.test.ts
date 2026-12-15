@@ -30,13 +30,15 @@ describe('assignTileColors', () => {
     expect(sub).toEqual(['primary'])
   })
 
-  it('Bild-Slots sind farbneutral (null), egal was im Slot steht', () => {
-    const colors = assignTileColors(
+  it('Bild-Slots: kuratierte Farbe (Referenz: Weinrot-Fläche), sonst neutral', () => {
+    const curated = assignTileColors(
       [{ slot: 'image', span: 4, color: 'wine', asset: 'lissabon' }],
       theme,
       'index',
     )
-    expect(colors).toEqual([null])
+    expect(curated).toEqual(['wine'])
+    const plain = assignTileColors([{ slot: 'image', span: 4, asset: 'lissabon' }], theme, 'index')
+    expect(plain).toEqual([null])
   })
 
   it('Regel-Fallback: uncurated Slots bleiben überwiegend weiß', () => {

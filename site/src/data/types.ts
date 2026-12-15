@@ -29,7 +29,7 @@ export interface Feature {
   pages: string[]
   /** große Pixelify-Zahl (z. B. "15+") */
   stat?: string
-  config?: Record<string, number>
+  config?: Record<string, number | string>
   roadmap?: string
 }
 
@@ -107,6 +107,8 @@ export interface DemoData {
   tripPass: TripPass
   suggestions: Suggestion[]
   budgetTip: string
+  /** Regionen, deren Events die Geschäftsreisen-Seite listet (Daten, nicht Code) */
+  bizEventRegions?: string[]
 }
 
 // ---------- Theme (Variante J) ----------
@@ -161,6 +163,11 @@ export interface CloudSpec {
  * farbneutral: Das Pixel-Bild füllt die Fläche.
  */
 export interface LayoutSlot {
+  /** Mindeshöhe der Kachel (px, Referenz-Werte) */
+  minH?: number
+  /** Stapel-Gruppe: aufeinanderfolgende Slots mit gleicher ID teilen eine
+   *  Grid-Zelle (flex-Spalte) – Referenz: kopenhagen + konzert rechts */
+  stack?: string
   slot: string
   span: number
   rowSpan?: number

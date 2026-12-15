@@ -3,25 +3,24 @@ import { useT } from '../i18n'
 import { demo } from '../data'
 import type { ColorToken } from '../data/types'
 
-/** Tagesplan-Demo auf weißer Kachel (Planen-Seite): Termin-Zettel + Zeilen
- *  aus demo.samplePlan – derselbe Datentyp, den buildPlan() später liefert. */
+/** Tagesplan-Demo auf weißer Kachel (Planen-Seite): Termin-Zettel oben in
+ *  Flussrichtung (nicht absolut), Tages-Label, Zeilen aus demo.samplePlan –
+ *  derselbe Datentyp, den buildPlan() später liefert. */
 export default function DayPlanDemo({ color }: { color: ColorToken | null }) {
   const { t } = useT()
   const plan = demo.samplePlan
   return (
-    <Tile span={5} color={color} style={{ padding: 32, gap: 10 }}>
-      <div className="note-card note-card-sm" style={{ top: 20, right: 20 }}>
-        <span className="label" style={{ fontSize: 13 }}>
+    <Tile span={5} color={color} style={{ padding: '36px 32px', gap: 12 }}>
+      <div className="note-card-static">
+        <span className="label" style={{ fontSize: 14 }}>
           {t('planAnchorLabel')}
         </span>
-        <span className="note-card-title" style={{ fontSize: 20 }}>
+        <span className="note-card-title" style={{ fontSize: 24 }}>
           {plan.anchor.time} {plan.anchor.title}
         </span>
       </div>
-      <span className="label" style={{ marginTop: 72 }}>
-        {plan.dayLabel}
-      </span>
-      <h3 className="h-30" style={{ fontSize: 30 }}>
+      <span className="label">{plan.dayLabel}</span>
+      <h3 style={{ fontSize: 28, lineHeight: 1.1, letterSpacing: '-0.025em' }}>
         {t('dayPlanTitle')}
       </h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 'auto' }}>

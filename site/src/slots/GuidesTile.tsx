@@ -6,7 +6,8 @@ import { assetById } from '../data'
 import type { ColorToken } from '../data/types'
 
 /** Voyiant Guides (Inspiration, Ultramarin, span 6): weiße Bald-Pill, Titel,
- *  Text-Variante und zwei gekippte Guide-Karten (Stadt-Label aus dem Asset). */
+ *  Text-Variante und zwei gekippte Guide-Karten (2er-Raster, weißer Rand,
+ *  Bild füllt die Karte – Referenz pages/inspiration.html). */
 export default function GuidesTile({
   color,
   assets,
@@ -17,7 +18,7 @@ export default function GuidesTile({
   const { t } = useT()
   const cards = (assets ?? []).map((id) => assetById(id)).filter((a) => a != null)
   return (
-    <Tile span={6} color={color} style={{ padding: 36 }}>
+    <Tile span={6} color={color} style={{ padding: 36, gap: 12 }}>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', height: '100%' }}>
         <div style={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex' }}>
@@ -28,11 +29,17 @@ export default function GuidesTile({
             {t('feat_guides_insp_text')}
           </p>
         </div>
-        <div style={{ flex: '1 1 180px', display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center' }}>
+        <div className="guide-cards">
           {cards.map((asset, i) => (
-            <div className="guide-card" key={asset.id} style={{ transform: `rotate(${i % 2 === 0 ? -3 : 3}deg)` }}>
-              <PixelImage asset={asset} width={120} style={{ borderRadius: 12 }} />
-              {asset.city && <span className="guide-card-label">{asset.city}</span>}
+            <div
+              className="guide-card"
+              key={asset.id}
+              style={{
+                transform: `rotate(${i % 2 === 0 ? -3 : 3}deg)`,
+                ...(i > 0 ? { marginTop: 24 } : {}),
+              }}
+            >
+              <PixelImage asset={asset} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
           ))}
         </div>

@@ -100,7 +100,10 @@
       "icon": null,
       "pages": [
         "planen"
-      ]
+      ],
+      "config": {
+        "peakTime": "12:30"
+      }
     },
     {
       "id": "breaks",

@@ -17,6 +17,8 @@ interface CopyConfig {
   stepNum?: number
   /** Kennzahl oben als Pixelify-Zahl (Referenz: 44px), z. B. „0 €" */
   statKey?: TKey
+  /** max-width des Fließtextes; null = volle Breite (Referenz: blog) */
+  pMax?: number | null
 }
 
 const COPY_TILES: Record<string, CopyConfig> = {
@@ -50,7 +52,7 @@ const COPY_TILES: Record<string, CopyConfig> = {
     iconSize: 72,
     padding: 36,
   },
-  blog: { titleKey: 'blogTitle', textKey: 'blogText', hSize: 36, iconSize: 72, padding: 36 },
+  blog: { titleKey: 'blogTitle', textKey: 'blogText', hSize: 36, iconSize: 72, padding: 36, pMax: null },
   // Beta (pages/beta.html)
   'beta-free': { titleKey: 'betaFreeTitle', textKey: 'betaFreeText', statKey: 'betaFreeStat' },
   'beta-trip': { titleKey: 'betaTripTitle', textKey: 'betaTripText', iconSize: 72 },
@@ -85,7 +87,12 @@ export default function CopyTile({
       )}
       <p
         className="muted"
-        style={{ margin: 0, fontSize: hSize >= 36 ? 15 : 14, lineHeight: 1.5, maxWidth: 440 }}
+        style={{
+          margin: 0,
+          fontSize: hSize >= 36 ? 15 : 14,
+          lineHeight: 1.5,
+          maxWidth: cfg.pMax === null ? undefined : cfg.pMax ?? 440,
+        }}
       >
         {t(cfg.textKey)}
       </p>

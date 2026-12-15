@@ -43,7 +43,7 @@ export default function Whu({
         <h3 className="h-24">{t('whuTitle')}</h3>
       )}
       {/* TODO Inett prüfen: „als Erste Zugang" (früherer Zugang für WHU-Studierende) */}
-      <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+      <p className={isSub ? 'muted whu-text' : 'muted'} style={{ margin: 0, fontSize: 14 }}>
         {t(isBeta ? 'whuBetaText' : 'whuText')}
       </p>
       {!isBeta && (
@@ -54,7 +54,9 @@ export default function Whu({
           style={{
             marginTop: 'auto',
             alignSelf: 'flex-start',
-            ...(variant === 'sub' ? { height: 48, padding: '0 22px' } : {}),
+            ...(variant === 'sub'
+              ? { height: 48, padding: '0 22px', fontSize: 15, color: 'var(--ultramarin)' }
+              : {}),
           }}
         >
           {t('whuCta')}

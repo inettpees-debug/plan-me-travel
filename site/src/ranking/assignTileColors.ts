@@ -41,7 +41,10 @@ function pinnedKey(slot: string, page: string): string | null {
   return null
 }
 
-/** Sparse-Auto-Placement wie CSS grid (row): Zeile/Spalte pro Kachel. */
+/** Sparse-Auto-Placement wie CSS grid (row): Zeile/Spalte pro Kachel.
+ *  Slots gleicher stack-Gruppe teilen eine Zelle (wie SlotRenderer rendert):
+ *  die Gruppe wird als ein Element platziert, alle Mitglieder erhalten
+ *  dieselbe Position. */
 function place(slots: LayoutSlot[]): Placed[] {
   // Belegung: Map "row:col" → belegt
   const occupied = new Set<string>()
@@ -54,9 +57,17 @@ function place(slots: LayoutSlot[]): Placed[] {
   let row = 0
   let col = 0
   const placed: Placed[] = []
-  for (const slot of slots) {
-    const span = Math.max(1, Math.min(COLUMNS, slot.span))
-    const rowSpan = Math.max(1, slot.rowSpan ?? 1)
+  let i = 0
+  while (i < slots.length) {
+    // Stapel-Gruppe aufnehmen (aufeinanderfolgend, gleiche ID)
+    const group: LayoutSlot[] = [slots[i]]
+    while (i + group.length < slots.length && slots[i + group.length].stack && slots[i + group.length].stack === group[0].stack) {
+      group.push(slots[i + group.length])
+    }
+    i += group.length
+
+    const span = Math.max(1, Math.min(COLUMNS, group[0].span))
+    const rowSpan = Math.max(1, group[0].rowSpan ?? 1)
     while (!free(row, col, span, rowSpan)) {
       col += 1
       if (col + span > COLUMNS) {
@@ -66,7 +77,8 @@ function place(slots: LayoutSlot[]): Placed[] {
     }
     for (let r = row; r < row + rowSpan; r++)
       for (let c = col; c < col + span; c++) occupied.add(key(r, c))
-    placed.push({ slot, row, col, span, rowSpan, color: null, visible: true })
+    for (const slot of group)
+      placed.push({ slot, row, col, span, rowSpan, color: null, visible: true })
     col += span
     if (col >= COLUMNS) {
       row += 1
@@ -95,9 +107,10 @@ export function assignTileColors(slots: LayoutSlot[], theme: Theme, page = 'inde
 
   const colors: TileColor[] = []
   for (const p of placed) {
-    // Bild-Slots: neutral, egal was da steht
+    // Bild-Slots: kuratierte Farbe aus der Slot-Liste (Referenz: Weinrot-
+    // Flächen hinter den Fotos), sonst neutral
     if (p.slot.slot === 'image') {
-      colors.push(null)
+      colors.push(p.slot.color ?? null)
       continue
     }
 

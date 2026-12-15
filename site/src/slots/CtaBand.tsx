@@ -76,7 +76,7 @@ export default function CtaBand({
 
   if (cfg.row) {
     return (
-      <Tile span={span} color={color} style={{ padding: '36px 40px' }}>
+      <Tile span={span} color={color} style={{ padding: '36px 40px', gap: 12 }}>
         <div className="cta-row">
           {cfg.textKey ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 640 }}>
@@ -94,8 +94,7 @@ export default function CtaBand({
     )
   }
   return (
-    <Tile span={span} color={color} style={{ padding: 36, gap: 12 }}>
-      <h2 style={{ fontSize: cfg.titleSize }}>{t(cfg.titleKey)}</h2>
+    <Tile span={span} color={color} style={{ padding: 36, gap: 12 }}>      <h2 style={{ fontSize: cfg.titleSize }}>{t(cfg.titleKey)}</h2>
       {cfg.textKey && (
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>
           {t(cfg.textKey)}

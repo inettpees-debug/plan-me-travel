@@ -63,8 +63,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
   color: var(--text);
   background: var(--sky-bottom);
   overflow-x: hidden;
@@ -208,8 +207,22 @@ h1 {
 }
 
 /* Überschriften-Größen aus der Referenz als Klassen */
+/* Referenz setzt Zeilenhöhen pro Element: Überschriften 1.03 (h2) / 1.1 (h3),
+   Fließtext 1.5 – hier als Kachel-Regel, Inline-Styles gewinnen weiter. */
+.tile h2 {
+  line-height: 1.03;
+}
+.tile h3 {
+  line-height: 1.1;
+}
+.tile p {
+  line-height: 1.5;
+}
+
 .hero-h {
   font-size: 80px;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
 }
 .h-56 {
   font-size: 56px;
@@ -260,7 +273,7 @@ h1 {
   border: 0;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
@@ -382,11 +395,11 @@ h1 {
 }
 .image-tile .image-tile-label {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 16px;
+  bottom: 16px;
   font-family: var(--font-label);
-  font-size: 13px;
-  padding: 4px 10px;
+  font-size: 15px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
   background: var(--soft);
   z-index: 2;
@@ -431,6 +444,7 @@ h1 {
   color: var(--text);
   border-radius: 16px;
   padding: 14px 20px;
+  line-height: 1.2; /* Referenz: body ohne line-height => Zettel enger gesetzt */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -461,7 +475,17 @@ h1 {
 
 /* ---------- Ergänzungen für Unterseiten (Paket 3) ---------- */
 
+/* WHU-Fließtext auf Ultramarin: heller (Referenz) */
+.tile-primary .whu-text {
+  color: #d6e4f5;
+}
+
 /* Label-Farbe auf Ultramarin (Weinrot greift weiter oben) */
+/* Hero-Fließtext auf Ultramarin: heller als tile-muted (Referenz) */
+.tile-primary .hero-text {
+  color: #e4e4ff;
+}
+
 .tile-primary .label {
   color: #fff;
 }
@@ -475,12 +499,26 @@ h1 {
 }
 .plan-row-sm {
   grid-template-columns: 56px 14px minmax(0, 1fr) auto;
-  min-height: 42px;
+  gap: 10px;
+  min-height: 44px;
 }
 
-/* kleine Termin-Zettel-Variante (DayPlanDemo) */
+/* kleine Termin-Zettel-Variante: absolut (PlanDemo Startseite) */
 .note-card-sm {
   transform: rotate(-2deg);
+}
+/* Termin-Zettel in Flussrichtung (DayPlanDemo Planen, Referenz) */
+.note-card-static {
+  align-self: flex-start;
+  transform: rotate(-2deg);
+  background: var(--gelb);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  box-shadow: 0 14px 26px rgba(16, 17, 20, 0.2);
 }
 
 /* große Pixelify-Zahl in Feature-Kacheln (15+, 45 Min.) */
@@ -498,13 +536,11 @@ h1 {
 /* Tagespass-Tipp-Box (Budget-Kachel) */
 .tip-box {
   background: var(--soft);
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: 20px;
+  padding: 18px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-weight: 700;
-  font-size: 15px;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Konflikt-Beispielkärtchen (weinrote Kachel) */
@@ -536,13 +572,27 @@ h1 {
   padding: 8px;
 }
 
-/* Guide-Karten (Ultramarin-Kachel) */
+/* Guide-Karten (Ultramarin-Kachel): 2er-Raster, Karten mit weißem Rand,
+   Bild füllt die Karte (Referenz) */
+.guide-cards {
+  flex: 1 1 220px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 240px;
+}
+.tile-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
 .guide-card {
   position: relative;
-  background: #fff;
-  border-radius: 16px;
-  padding: 10px;
-  box-shadow: 0 14px 24px rgba(16, 17, 20, 0.22);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 4px solid #fff;
 }
 .guide-card-label {
   position: absolute;
@@ -642,6 +692,10 @@ h1 {
   align-items: center;
   justify-content: center;
 }
+/* Mobile: CTA steckt im Burger-Menü, spart die zweite Zeile */
+  .site-nav > .btn {
+    display: none;
+  }
 .nav-mobile {
   display: none;
   flex-direction: column;
@@ -724,7 +778,8 @@ h1 {
     display: inline-flex;
   }
   .v-container {
-    padding: 20px 16px 64px;
+    /* Referenz behält 40px Seitenabstand auf allen Breiten */
+    padding: 20px 40px 64px;
   }
 }
 

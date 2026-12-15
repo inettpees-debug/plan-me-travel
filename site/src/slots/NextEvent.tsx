@@ -45,7 +45,7 @@ export default function NextEvent({ color }: { color: ColorToken | null }) {
         as="a"
         href="#/planen"
         variant="wine"
-        style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+        style={{ marginTop: 'auto', alignSelf: 'flex-start', fontWeight: 600 }}
       >
         {t('eventPlanWeekend')}
         {arrow && <PixelImage asset={arrow} width={16} height={16} />}

@@ -39,7 +39,7 @@ export const de = {
   eventLabel: 'Nächstes Event für dich',
   eventPlanWeekend: 'Wochenende drumherum planen',
   eventListLabel: 'Kommende Startup-Events',
-  eventListTitle: 'Wohin geht’s als Nächstes?',
+  eventListTitle: 'Wohin geht\'s als Nächstes?',
   eventPlanBtn: 'Planen',
   // WHU
   whuTitle: 'Bist du von der WHU?',
@@ -172,6 +172,7 @@ export const de = {
   feat_inspo_board_text: 'Dein Board für Orte aus Reels, Guides und Tipps von Freund:innen.',
   feat_inspo_suggestions_title: 'Deine Sammlung denkt mit.',
   feat_inspo_suggestions_text: 'Planst du eine Reise, schlägt Voyiant gesammelte Orte im Umkreis von 30 km vor.',
+  inspoSuggestLabel: 'Vorschläge',
   feat_preferences_title: 'Passt zu dir.',
   feat_preferences_text: 'Kategorien, die du oft wählst, rutschen nach oben.',
   feat_fixed_anchor_title: 'Dein Termin ist das Rückgrat.',
@@ -189,7 +190,8 @@ export const de = {
   feat_conflicts_title: 'Ehrlich statt still.',
   feat_conflicts_text: 'Passt etwas nicht rein, sagt Voyiant dir warum – und bietet dir Lösungen an.',
   feat_budget_title: 'Budget im Blick.',
-  feat_budget_text: 'Eintritte und Nahverkehr werden live gerechnet – mit Warnung, bevor es zu teuer wird.',
+  feat_budget_text:
+    'Eintritte und Nahverkehr werden live gerechnet. Wird es zu teuer, warnt Voyiant – geplant wird trotzdem nicht heimlich um.',
   feat_restrictions_title: 'Für jedes Tempo.',
   feat_restrictions_text: 'Rollstuhlgerecht, langsam unterwegs oder lieber ruhige Orte – der Plan richtet sich danach.',
   feat_transit_title: 'Echte Verbindungen.',
@@ -217,7 +219,9 @@ export const de = {
   feat_clustering_planen_text: 'Was nah beieinander liegt, landet am selben Tag – sortiert für die kürzeste Route.',
   feat_mail_export_planen_text: 'Dein kompletter Plan per Mail aufs Handy – mit Zeiten, Wegen und Wetter.',
   feat_social_import_insp_text: 'Schick uns ein Reise-Video – Voyiant findet die Orte darin. Drei Videos pro Tag sind kostenlos.', // TODO Inett prüfen (3 Videos pro Tag kostenlos)
+  feat_social_import_insp_label: 'Social-Media-Import',
   feat_preferences_insp_title: 'Vorlieben aus deinen Reisen.',
+  feat_preferences_insp_label: 'Passt zu dir',
   feat_guides_insp_text: 'Kuratierte Stadt-Guides, von Menschen ausgewählt – London, Paris und München zuerst.',
   feat_group_planen_label: 'Gemeinsam planen',
   feat_group_planen_title: 'Ein Plan für alle – ab ihrer Ankunft.',

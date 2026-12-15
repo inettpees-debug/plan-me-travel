@@ -51,6 +51,7 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
     if (slot.slot === 'feature:guides')
       return <GuidesTile key={key} color={color} assets={slot.assets} />
     if (slot.slot === 'feature:conflicts') return <ConflictsTile key={key} color={color} />
+    if (slot.slot === 'feature:booking') return <BookingTile key={key} color={color} />
     return <FeatureTile key={key} slot={slot} color={color} />
   }
 
@@ -70,8 +71,6 @@ export function renderSlot(slot: LayoutSlot, color: TileColor, page: PageId, key
       return <PlanDemo key={key} color={color} />
     case 'business':
       return <BusinessTile key={key} color={color} />
-    case 'feature:booking':
-      return <BookingTile key={key} color={color} />
     case 'image':
       return <ImageTile key={key} slot={slot} />
     // Unterseiten

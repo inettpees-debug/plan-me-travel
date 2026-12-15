@@ -66,6 +66,13 @@ describe('pickNextEvent / upcomingEvents', () => {
     expect(list[4].name).toBe('STEP Conference') // chronologisch: 5. Eintrag ist Dubai
   })
 
+  it('regions filtert nach Region (Geschäftsreisen: DACH + Europa, aus demo.json)', () => {
+    const list = upcomingEvents(events, TODAY, 5, ['DACH', 'Europa'])
+    expect(list.map((e) => e.region)).not.toContain('Nordamerika')
+    expect(list.map((e) => e.region)).not.toContain('Rest der Welt')
+    expect(list[0].name).toBe('DLD (Digital-Life-Design)') // CES (Las Vegas) fällt weg
+  })
+
   it('vergangene Events fliegen raus (isUpcoming mit end)', () => {
     const past: EventItem = {
       name: 'Alt',

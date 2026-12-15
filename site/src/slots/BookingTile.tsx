@@ -31,6 +31,7 @@ export default function BookingTile({
       style={
         isPage
           ? {
+              flexDirection: 'row',
               padding: '56px 48px',
               flexWrap: 'wrap',
               gap: 40,
@@ -38,6 +39,7 @@ export default function BookingTile({
               minHeight: 520,
             }
           : {
+              flexDirection: 'row',
               padding: 48,
               flexWrap: 'wrap',
               gap: 40,

@@ -73,9 +73,16 @@ export function isUpcoming(event: EventItem, today: string): boolean {
 }
 
 /** Kommende Events, chronologisch, gedeckelt. */
-export function upcomingEvents(events: EventItem[], today: string, limit?: number): EventItem[] {
+export function upcomingEvents(
+  events: EventItem[],
+  today: string,
+  limit?: number,
+  /** Regionen-Filter (z. B. Geschäftsreisen-Seite: DACH + Europa, aus den Daten) */
+  regions?: string[],
+): EventItem[] {
   const list = events
     .filter((e) => isUpcoming(e, today))
+    .filter((e) => (regions ? regions.includes(e.region) : true))
     .sort((a, b) => byDate(a.start, b.start))
   return limit != null ? list.slice(0, limit) : list
 }

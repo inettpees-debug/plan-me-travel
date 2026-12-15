@@ -26,6 +26,7 @@ const HEROES: Record<string, HeroConfig> = {
     minH: 560,
     padding: '48px 40px 40px',
     textSize: 17,
+    ctaKey: 'navBeta',
   },
   'hero-planen': {
     labelKey: 'planLabel',
@@ -83,14 +84,20 @@ export default function HeroSub({
       }}
     >
       {cfg.labelKey && <span className="label">{t(cfg.labelKey)}</span>}
-      <h1 className="hero-h" style={{ fontSize: cfg.h1Size, maxWidth: 600 }}>
+      <h1 className="hero-h" style={{ fontSize: cfg.h1Size, lineHeight: 0.96, maxWidth: 600 }}>
         {t(cfg.titleKey)}
       </h1>
-      <p className="muted" style={{ margin: 0, fontSize: cfg.textSize, lineHeight: 1.5, maxWidth: 520 }}>
+      <p className="muted hero-text" style={{ margin: 0, fontSize: cfg.textSize, lineHeight: 1.5, maxWidth: 520 }}>
         {t(cfg.textKey)}
       </p>
       {cfg.ctaKey && (
-        <Button as="a" href="#/beta" variant="wine" style={{ alignSelf: 'flex-start', marginTop: 8, height: 48, padding: '0 22px', fontSize: 15, fontWeight: 700 }}>
+        /* CTA in Gelb („hier passiert etwas") wie in der Referenz */
+        <Button
+          as="a"
+          href="#/beta"
+          variant="accent"
+          style={{ alignSelf: 'flex-start', marginTop: 8, height: 48, padding: '0 22px', fontSize: 15, fontWeight: 700 }}
+        >
           {t(cfg.ctaKey)}
         </Button>
       )}

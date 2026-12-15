@@ -106,5 +106,9 @@
       "asset": "konzert"
     }
   ],
-  "budgetTip": "9,90 € Tagespass statt 5 × 3,80 €"
+  "budgetTip": "9,90 € Tagespass statt 5 × 3,80 €",
+  "bizEventRegions": [
+    "DACH",
+    "Europa"
+  ]
 }

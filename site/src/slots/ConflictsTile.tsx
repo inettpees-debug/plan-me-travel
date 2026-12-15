@@ -9,9 +9,11 @@ import type { ColorToken } from '../data/types'
 export default function ConflictsTile({ color }: { color: ColorToken | null }) {
   const { t } = useT()
   return (
-    <Tile span={7} color={color} style={{ padding: 36, gap: 12 }}>
-      <span className="label">{t('conflictLabel')}</span>
-      <h2 style={{ fontSize: 36 }}>{t('feat_conflicts_title')}</h2>
+    <Tile span={7} color={color} style={{ padding: 40, gap: 12, minHeight: 380 }}>
+      <span className="label" style={{ color: '#fff' }}>
+        {t('conflictLabel')}
+      </span>
+      <h2 style={{ fontSize: 40 }}>{t('feat_conflicts_title')}</h2>
       <p className="muted" style={{ margin: 0, fontSize: 15, maxWidth: 460 }}>
         {t('feat_conflicts_text')}
       </p>

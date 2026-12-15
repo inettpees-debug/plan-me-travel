@@ -39,13 +39,11 @@ export default function Hero({ color }: { color: ColorToken | null }) {
         <circle cx="10" cy="80" r="7" fill="#FFFFFF" />
         <circle cx="200" cy="40" r="7" fill="var(--gelb)" />
       </svg>
-      <span className="label" style={{ color: 'var(--gelb)' }}>
-        {t('heroLabel')}
-      </span>
+      <span className="label">{t('heroLabel')}</span>
       <h1 className="hero-h" style={{ maxWidth: 660 }}>
         {t('heroH1')}
       </h1>
-      <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 520 }}>
+      <p className="muted hero-text" style={{ margin: 0, fontSize: 18, maxWidth: 520 }}>
         {t('heroText')}
       </p>
       <form

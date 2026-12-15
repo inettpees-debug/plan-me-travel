@@ -115,7 +115,8 @@
         "Event",
         "Musik",
         "Nacht"
-      ]
+      ],
+      "city": "Konzert"
     },
     {
       "id": "amsterdam",
@@ -172,7 +173,8 @@
         "Berge",
         "Wandern",
         "See"
-      ]
+      ],
+      "city": "Alpen"
     },
     {
       "id": "stadion",
@@ -190,7 +192,8 @@
         "Event",
         "Fußball",
         "Abend"
-      ]
+      ],
+      "city": "Stadion"
     },
     {
       "id": "berlin",
