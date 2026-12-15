@@ -1,9 +1,9 @@
 # Backend – Voyiant API (plan-me-travel-server)
 
-B0-Skelett + B1 (Accounts & serverseitige Trips). Express + SQLite, Migrationspfad
-zu Postgres (s. unten). Die offenen B0-Entscheidungen (Frontend-/Backend-Hosting,
-Domain/CORS, Deployment-Pipeline) stehen in der Roadmap; bis dahin läuft CORS
-permissiv – unkritisch auf localhost.
+B0-Skelett + B1 (Accounts & serverseitige Trips) + Beta-Anmeldungen. Express +
+SQLite, Migrationspfad zu Postgres (s. unten). Die offenen B0-Entscheidungen
+(Frontend-/Backend-Hosting, Domain/CORS, Deployment-Pipeline) stehen in der
+Roadmap; bis dahin läuft CORS permissiv – unkritisch auf localhost.
 
 ## Starten
 
@@ -34,6 +34,24 @@ Wert startet der Server mit unsicherem Dev-Default und Warnt im Log).
 | GET | `/trips/:id` | Bearer | Ein Trip |
 | PUT | `/trips/:id` | Bearer | Trip upserten (Body = Trip-JSON, `id` muss passen; ≤ 512 KB) |
 | DELETE | `/trips/:id` | Bearer | Trip löschen (idempotent) |
+| POST | `/beta/signup` | – | Beta-Anmeldung von der Website (`{name, email, tripFor, whu, updates}`) |
+
+## Beta-Anmeldungen (`/beta/signup`, Migration `004`)
+
+Öffentlicher Endpunkt für das Beta-Formular der Marketing-Website
+(`site/`, `VITE_BETA_ENDPOINT`). Daten landen in `beta_signups` – bewusst
+minimal: **keine IP, kein Tracking** (DSGVO-Linie des Projekts).
+
+- **Validierung** wie `auth.ts` (`readSignup`, reine Funktion, getestet):
+  E-Mail-Regex, Pflicht-Strings mit Längenobergrenzen, boolesche Flags.
+- **Stilles Duplikat:** bekannte E-Mail → trotzdem `{ ok: true }` – niemand
+  kann herausfinden, welche Adressen bereits auf der Liste stehen.
+- **Rate-Limit:** minimal, in-memory, 5 Anfragen pro IP / 15 Min.
+  (`makeRateLimiter` in `src/routes/beta.ts`). Zähler stirbt mit dem Prozess;
+  produktives Limiting gehört zum Deployment (Proxy/IP s. unten).
+- **Anmeldungen ansehen:**
+  `sqlite3 data/plan-me-travel.sqlite "SELECT created_at, email, name, trip_for, whu, updates FROM beta_signups ORDER BY created_at;"`
+  (Exporte/CSV ggf. später als geschützter Endpunkt – bewusst nicht gebaut.)
 
 ## Design-Entscheidungen (B1)
 
@@ -50,8 +68,11 @@ Wert startet der Server mit unsicherem Dev-Default und Warnt im Log).
   optional 1), normalisiert auf 0..1; typisches Budget = Median der gesetzten Budgets
   (0/unbegrenzt zählt nicht). Berechnung läuft serverseitig, der Client bekommt nur
   die Scores (Datensparsamkeit); defekte Zeilen werden übersprungen. Tests: `npm run test`.
-- **Bewusst offen (Deployment-TODO):** Rate-Limiting auf `/auth`, E-Mail-Verifizierung
-  (kommt mit B3), TLS/Terminierung (Caddy/Cloudflare beim Hosting).
+- **Bewusst offen (Deployment-TODO):** Rate-Limiting auf `/auth`
+  (für `/beta/signup` existiert ein minimales In-Memory-Limit – s. oben, kein
+  Ersatz für Proxy-Limiting; hinter einem Proxy zählt zudem `req.ip` falsch,
+  bis `app.set('trust proxy')` mit dem Hosting konfiguriert ist), E-Mail-
+  Verifizierung (kommt mit B3), TLS/Terminierung (Caddy/Cloudflare beim Hosting).
 
 ## Migrationspfad zu Postgres
 

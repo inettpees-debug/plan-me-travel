@@ -1,6 +1,7 @@
 // Beta-Anmeldung: UI + Versand. Der Endpunkt ist konfigurierbar
 // (VITE_BETA_ENDPOINT) – ohne Endpunkt gibt es einen ehrlichen Hinweis und
-// KEINE vorgetäuschte Erfolgsmeldung. server/ bleibt unangetastet (Auftrag).
+// KEINE vorgetäuschte Erfolgsmeldung. Die Gegenseite ist der eigene
+// Express-Server (POST /beta/signup, server/src/routes/beta.ts).
 export interface BetaSignup {
   name: string
   email: string
