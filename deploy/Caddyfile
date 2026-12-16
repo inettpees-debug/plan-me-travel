@@ -1,0 +1,19 @@
+# Caddy reverse proxy für api.voyiant.com (Hetzner-VM).
+# Caddy holt und erneuert das Let's-Encrypt-Zertifikat automatisch –
+# deshalb muss der DNS-Record DNS-only (graue Wolke) bleiben, solange
+# kein trust proxy am Server konfiguriert ist (s. server/README.md).
+#
+# Installation: sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+api.voyiant.com {
+	encode zstd gzip
+	# Nur was der Server wirklich braucht; Bodies deckelt express.json (1 MB)
+	reverse_proxy localhost:8787
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		# api.voyiant.com ist kein Ort für i-Frames oder Einbettungen
+		X-Frame-Options "DENY"
+	}
+}

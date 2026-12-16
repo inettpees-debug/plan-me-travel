@@ -7,9 +7,17 @@ import { betaRouter } from './routes/beta'
 
 const app = express()
 
-// B0 decision still open (roadmap: domain/CORS) – permissive for now.
-// The public beta signup (/beta) relies on it in dev; tighten with the domain.
-app.use(cors())
+// CORS allowlist from CORS_ORIGINS (comma-separated). Defaults cover local
+// dev (vite 5173 + preview 4173); production sets the voyiant.com origins on
+// the VM (deploy/SETUP.md). No `trust proxy`: api.voyiant.com stays DNS-only
+// at Cloudflare, so req.ip is the real client IP and the beta rate limiter
+// works as-is. If the domain ever goes orange-cloud, enable trust proxy
+// THEN (otherwise the limiter would count the proxy, not the client).
+const corsOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:4173')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
+app.use(cors({ origin: corsOrigins }))
 app.use(express.json({ limit: '1mb' }))
 
 app.use('/auth', authRouter)

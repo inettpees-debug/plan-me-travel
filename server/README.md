@@ -17,7 +17,13 @@ npm run typecheck  # tsc --noEmit
 
 Env: `PORT` (8787) · `DATA_DIR` (`server/data/`, SQLite-Datei `plan-me-travel.sqlite`)
 · `AUTH_SECRET` (**Pflicht in Produktion**; HS256-Signatur der Access-Tokens – ohne
-Wert startet der Server mit unsicherem Dev-Default und Warnt im Log).
+Wert startet der Server mit unsicherem Dev-Default und Warnt im Log) ·
+`CORS_ORIGINS` (Komma-Liste; Default: localhost:5173 + localhost:4173 für dev –
+Produktion auf der VM: `https://voyiant.com,https://www.voyiant.com,https://app.voyiant.com`,
+s. `deploy/SETUP.md`). **Kein `trust proxy`**: api.voyiant.com bleibt bei
+Cloudflare DNS-only – `req.ip` ist die echte Client-IP, der Beta-Rate-Limiter
+funktioniert ungefiltert. Bewusst NICHT gesetzt; bei einem späteren Wechsel auf
+Cloudflare-Proxy (orange) muss `trust proxy` mit dem Proxy-Setup kommen.
 
 ## Endpunkte
 

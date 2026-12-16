@@ -1,0 +1,28 @@
+# voyiant-api – systemd-Unit für den Express-Server auf der Hetzner-VM.
+# Installation (s. deploy/SETUP.md):
+#   sudo cp deploy/voyiant-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now voyiant-api
+[Unit]
+Description=Voyiant API (plan-me-travel-server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=voyiant
+Group=voyiant
+WorkingDirectory=/opt/voyiant/server
+# EnvironmentFile: /etc/voyiant.env (AUTH_SECRET, DATA_DIR, CORS_ORIGINS)
+# – Secrets liegen bewusst NICHT im Repo.
+EnvironmentFile=/etc/voyiant.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=always
+RestartSec=5
+# Härtung: minimal nötige Rechte
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/voyiant
+
+[Install]
+WantedBy=multi-user.target
