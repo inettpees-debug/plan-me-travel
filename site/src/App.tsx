@@ -9,6 +9,8 @@ import Planen from './pages/Planen'
 import Buchen from './pages/Buchen'
 import Geschaeftsreisen from './pages/Geschaeftsreisen'
 import Beta from './pages/Beta'
+import Impressum from './pages/Impressum'
+import Datenschutz from './pages/Datenschutz'
 
 /** Pages render from slot lists (data/layout), components take data via props only. */
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
               <Route path="/buchen" element={<Buchen />} />
               <Route path="/geschaeftsreisen" element={<Geschaeftsreisen />} />
               <Route path="/beta" element={<Beta />} />
+              <Route path="/impressum" element={<Impressum />} />
+              <Route path="/datenschutz" element={<Datenschutz />} />
               <Route path="*" element={<Home />} />
             </Routes>
             <Footer />

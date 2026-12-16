@@ -1,0 +1,17 @@
+// Cloudflare Workers (static assets) – Konfiguration für die APP.
+// Warum explizit: wrangler deploy ohne Config versucht eine Vite-Auto-
+// Integration (braucht Vite >= 6, die App läuft auf 5.x). Mit dieser
+// Datei deployed wrangler nur den fertigen Build aus dist/ – kein
+// Framework-Magic, keine Vite-Version-Anforderung.
+// Dashboard: Projekt mit Root-Verzeichnis / (Repo-Wurzel),
+// Build-Kommando `npm run build`, Deploy-Kommando `npx wrangler deploy`.
+{
+  "name": "voyiant-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // App hat keinen URL-Router: unbekannte Pfade zeigen die Startansicht
+    // statt 404 (z. B. bei geteilten Links mit Pfrest).
+    "not_found_handling": "single-page-application"
+  }
+}

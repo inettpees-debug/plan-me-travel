@@ -1,0 +1,16 @@
+// Cloudflare Workers (static assets) – Konfiguration für die MARKETING-SITE.
+// Dashboard: eigenes Projekt mit Root-Verzeichnis site/ (!),
+// Build-Kommando `npm run build`, Deploy-Kommando `npx wrangler deploy`.
+// Explizite Datei statt Auto-Erkennung: gleicher Grund wie in der
+// Repo-Wurzel (wranglers Vite-Integration braucht Vite >= 6 – hier egal,
+// die Site ist auf Vite 8, aber deterministisch ist deterministisch).
+{
+  "name": "voyiant-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Site nutzt HashRouter (#/…): alle echten Pfade sind die Startseite;
+    // nicht existierende Pfade laufen auf die Startseite statt 404.
+    "not_found_handling": "single-page-application"
+  }
+}

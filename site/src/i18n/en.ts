@@ -214,4 +214,48 @@ export const en: Dict = {
   moreSoon: 'More of this – soon.',
   minutesShort: 'min',
   monthsShort: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
+  // Imprint & privacy (drafts, not legal advice)
+  impIntro: 'Information pursuant to § 5 DDG (German Digital Services Act)',
+  impProviderH: 'Provider',
+  impProviderName: 'TODO – full name of the provider.',
+  impProviderAddress: 'TODO – street, house number, postal code, city, country.',
+  impContactH: 'Contact',
+  impContactEmail: 'TODO – email address (e.g. hello@voyiant.com).',
+  impResponsibleH: 'Responsible for content pursuant to § 18 (2) MStV',
+  impResponsibleP: 'The provider (see above).',
+  impOdrH: 'Dispute resolution',
+  impOdrP1:
+    'We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board.',
+  impOdrP2: 'EU online dispute resolution platform: https://ec.europa.eu/consumers/odr.',
+  privIntro:
+    'Short and honest: Voyiant uses no analytics cookies and no advertising trackers. This page describes what data is collected, where it lives and what rights you have.',
+  privControllerH: 'Controller',
+  privControllerP:
+    'Voyiant – see the imprint for details. TODO – fill in before launch (name, address, email).',
+  privAccountH: 'Account and trips (app)',
+  privAccountP1:
+    'When you create an account we store your email address and your password – the password only as a scrypt hash, never in plain text.',
+  privAccountP2:
+    'Your saved trips live on our server and additionally in your browser. Without an account everything stays local to your device.',
+  privBetaH: 'Beta sign-up (website)',
+  privBetaP:
+    'The beta form stores your first name, email address, travel purpose and the checkboxes (WHU, product updates). We store no IP addresses and link the sign-up to nothing else.',
+  privLocalH: 'Storage in your browser',
+  privLocalP:
+    'Settings, trips and login state live in your browser (localStorage: plan-me-travel-v1, plan-me-travel-refresh-v1, voyiant-site-lang). You can delete them at any time via your browser settings.',
+  privThirdPartyH: 'External services',
+  privThirdPartyP1:
+    'Voyiant works with open data sources. These requests go directly from your browser to the services – the providers see your IP address; it never reaches us:',
+  privThirdPartyP2:
+    'Weather: Open-Meteo · places, map data and map tiles: OpenStreetMap (Nominatim, Overpass, tile.openstreetmap.org) · routing: OSRM · place descriptions and images: Wikipedia/Wikidata · transit schedules Berlin/Brandenburg: v6.vbb.transport.rest.',
+  privThirdPartyP3: 'Fonts are self-hosted – no request goes to Google Fonts or similar services.',
+  privRightsH: 'Your rights',
+  privRightsP1:
+    'You have the right to access, rectification, erasure, restriction of processing, data portability and objection.',
+  privRightsP2: 'For that and to withdraw consent (e.g. the beta sign-up): TODO – add an email address. We respond promptly.',
+  privComplaintH: 'Right to lodge a complaint',
+  privComplaintP: 'You may lodge a complaint with a data protection supervisory authority.',
+  privRetentionH: 'Retention',
+  privRetentionP:
+    'We store trips until you delete them or your account. Beta sign-ups until you withdraw or the beta ends.',
 }

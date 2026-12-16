@@ -228,6 +228,52 @@ export const de = {
   feat_group_business_label: 'Nachreisende',
   feat_group_business_title: 'Freitagabend kommt die Familie.',
   feat_group_business_text: 'Mitreisende mit eigenem Ankunftstag – der Plan gilt ab ihrer Ankunft für alle.',
+  // Impressum & Datenschutz (Entwürfe, kein Rechtsrat – TODO Inett prüfen:
+  // Platzhalter Name/Anschrift/E-Mail vor dem Livegang ausfüllen lassen)
+  impIntro: 'Angaben gemäß § 5 DDG',
+  impProviderH: 'Anbieter',
+  impProviderName: 'TODO – Vollständiger Name des Anbieters.', // TODO Inett prüfen
+  impProviderAddress: 'TODO – Straße, Hausnummer, PLZ, Ort, Land.', // TODO Inett prüfen
+  impContactH: 'Kontakt',
+  impContactEmail: 'TODO – E-Mail-Adresse (z. B. hallo@voyiant.com).', // TODO Inett prüfen
+  impResponsibleH: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
+  impResponsibleP: 'Der Anbieter (siehe oben).',
+  impOdrH: 'Streitbeilegung',
+  impOdrP1:
+    'Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
+  impOdrP2: 'Plattform der EU zur Online-Streitbeilegung: https://ec.europa.eu/consumers/odr.',
+  privIntro:
+    'Kurz und ehrlich: Voyiant setzt keine Analyse-Cookies und keine Werbe-Tracker ein. Diese Seite beschreibt, welche Daten anfallen, wo sie liegen und welche Rechte du hast.',
+  privControllerH: 'Verantwortliche Stelle',
+  privControllerP:
+    'Voyiant – Angaben siehe Impressum. TODO – vor dem Livegang ausfüllen (Name, Anschrift, E-Mail).', // TODO Inett prüfen
+  privAccountH: 'Konto und Reisen (App)',
+  privAccountP1:
+    'Wenn du ein Konto anlegst, speichern wir deine E-Mail-Adresse und dein Passwort – das Passwort ausschließlich als scrypt-Hash, nie im Klartext.',
+  privAccountP2:
+    'Deine gespeicherten Reisen liegen serverseitig und zusätzlich lokal in deinem Browser. Ohne Konto bleibt alles nur lokal bei dir.',
+  privBetaH: 'Beta-Anmeldung (Website)',
+  privBetaP:
+    'Das Beta-Formular speichert Vorname, E-Mail-Adresse, Reiseanlass und die Haken (WHU, Produkt-Updates). Wir speichern keine IP-Adressen und verknüpfen die Anmeldung mit nichts anderem.',
+  privLocalH: 'Speicher in deinem Browser',
+  privLocalP:
+    'Einstellungen, Reisen und Anmelde-Status liegen in deinem Browser (localStorage: plan-me-travel-v1, plan-me-travel-refresh-v1, voyiant-site-lang). Du kannst sie jederzeit über die Browser-Einstellungen löschen.',
+  privThirdPartyH: 'Externe Dienste',
+  privThirdPartyP1:
+    'Voyiant arbeitet mit offenen Datenquellen. Diese Abrufe laufen direkt von deinem Browser an die Dienste – die Anbieter sehen dabei deine IP-Adresse; bei uns landet sie nicht:',
+  privThirdPartyP2:
+    'Wetter: Open-Meteo · Orte, Kartendaten und Kartenkacheln: OpenStreetMap (Nominatim, Overpass, tile.openstreetmap.org) · Routing: OSRM · Ortsbeschreibungen und Bilder: Wikipedia/Wikidata · Fahrpläne Berlin/Brandenburg: v6.vbb.transport.rest.',
+  privThirdPartyP3: 'Schriften sind selbst gehostet – es geht kein Request an Google Fonts oder ähnliche Dienste.',
+  privRightsH: 'Deine Rechte',
+  privRightsP1:
+    'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch.',
+  privRightsP2:
+    'Dazu und zum Widerruf deiner Einwilligung (z. B. der Beta-Anmeldung): TODO – E-Mail eintragen. Wir antworten zeitnah.', // TODO Inett prüfen
+  privComplaintH: 'Beschwerderecht',
+  privComplaintP: 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.',
+  privRetentionH: 'Aufbewahrung',
+  privRetentionP:
+    'Reisen speichern wir, bis du sie oder dein Konto löschst. Beta-Anmeldungen, bis du dich abmeldest oder die Beta endet.',
   // Generisch
   viewPlan: 'Zum Planer',
   moreSoon: 'Mehr davon – bald.',

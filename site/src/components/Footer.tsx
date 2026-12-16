@@ -1,8 +1,8 @@
 import { useT } from '../i18n'
 
 /**
- * Footer: Wortmarke, Claim, Impressum/Datenschutz (Platzhalter-Links, # –
- * Pflicht vor Livegang) und der DE/EN-Umschalter (Nutzerwunsch).
+ * Footer: Wortmarke, Claim, Impressum/Datenschutz (echte Routen –
+ * Rechts-Seiten, Entwürfe mit TODO-Markern) und der DE/EN-Umschalter.
  */
 export default function Footer() {
   const { t, lang, setLang } = useT()
@@ -13,9 +13,8 @@ export default function Footer() {
       </span>
       <span className="footer-claim">{t('footerClaim')}</span>
       <div className="footer-links">
-        {/* Platzhalter: echte Ziele vor Livegang setzen (Impressum/Datenschutz) */}
-        <a href="#">{t('imprint')}</a>
-        <a href="#">{t('privacy')}</a>
+        <a href="#/impressum">{t('imprint')}</a>
+        <a href="#/datenschutz">{t('privacy')}</a>
         <span
           className="lang-switch"
           role="group"
